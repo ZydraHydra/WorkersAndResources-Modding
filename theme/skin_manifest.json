@@ -161,7 +161,7 @@
           "format": "INI",
           "generator": "ini_template",
           "params": {
-            "template": "templates/skin/gui_default.ini.tpl",
+            "template": "skin/gui_default.ini.tpl",
             "substitutions": {
               "FONT_FACE": "Arial",
               "FONT_SIZE": 14,
@@ -276,7 +276,7 @@
           "format": "INI",
           "generator": "ini_template",
           "params": {
-            "template": "templates/skin/controlimages_config.ini.tpl",
+            "template": "skin/controlimages_config.ini.tpl",
             "substitutions": {
               "TEXT_COLOR_DEFAULT": "0xFF000000",
               "TEXT_COLOR_LIGHT": "0xFFFFFFFF",
@@ -323,7 +323,7 @@
       "source_dir": "fontsbitmap",
       "output_dir": "fontsbitmap",
       "items": [
-        { "name": "font_config_ini", "source": "font_config.ini", "format": "INI", "generator": "ini_template", "params": { "template": "templates/skin/font_config.ini.tpl", "substitutions": {} } },
+        { "name": "font_config_ini", "source": "font_config.ini", "format": "INI", "generator": "ini_template", "params": { "template": "skin/font_config.ini.tpl", "substitutions": {} } },
         { "name": "font_config_ch_ini", "source": "font_config_ch.ini", "format": "INI", "generator": "copy", "params": {} },
         { "name": "font_config_jp_ini", "source": "font_config_jp.ini", "format": "INI", "generator": "copy", "params": {} },
         { "name": "font_config_kr_ini", "source": "font_config_kr.ini", "format": "INI", "generator": "copy", "params": {} }
