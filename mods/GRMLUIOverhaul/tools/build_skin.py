@@ -97,6 +97,69 @@ def rounded_rect(draw: ImageDraw.ImageDraw, xy: Tuple[float, float, float, float
     draw.rounded_rectangle(xy, radius=radius, fill=fill, outline=outline, width=width)
 
 
+def draw_gradient_rect(draw: ImageDraw.ImageDraw, xy: Tuple[float, float, float, float],
+                        color_top: Tuple[int, int, int, int], color_bottom: Tuple[int, int, int, int],
+                        radius: float = 0):
+    """Draw a vertical gradient rounded rectangle."""
+    x1, y1, x2, y2 = xy
+    w, h = x2 - x1, y2 - y1
+    # Create gradient as a small image and stretch
+    grad = Image.new("RGBA", (1, h))
+    gdraw = ImageDraw.Draw(grad)
+    for y in range(h):
+        t = y / max(1, h - 1)
+        r = int(color_top[0] + (color_bottom[0] - color_top[0]) * t)
+        g = int(color_top[1] + (color_bottom[1] - color_top[1]) * t)
+        b = int(color_top[2] + (color_bottom[2] - color_top[2]) * t)
+        a = int(color_top[3] + (color_bottom[3] - color_top[3]) * t)
+        gdraw.point((0, y), fill=(r, g, b, a))
+    grad = grad.resize((w, h), Image.Resampling.LANCZOS)
+    if radius > 0:
+        # Create mask for rounded corners
+        mask = Image.new("L", (w, h), 0)
+        md = ImageDraw.Draw(mask)
+        md.rounded_rectangle((0, 0, w, h), radius=radius, fill=255)
+        grad.putalpha(mask)
+    # Paste onto target - we'll draw directly instead for simplicity
+    return grad
+
+
+def draw_inner_shadow(draw: ImageDraw.ImageDraw, xy: Tuple[float, float, float, float],
+                       radius: float, shadow_color: Tuple[int, int, int, int], 
+                       offset: Tuple[int, int] = (0, 2), blur: int = 4):
+    """Draw subtle inner shadow at top of panel for depth."""
+    x1, y1, x2, y2 = xy
+    w, h = x2 - x1, y2 - y1
+    # Draw a subtle gradient at top edge inside the panel
+    for i in range(blur):
+        alpha = int(shadow_color[3] * (1 - i / blur) * 0.3)
+        if alpha <= 0:
+            continue
+        y = y1 + offset[1] + i
+        if y >= y2 - radius:
+            break
+        color = shadow_color[:3] + (alpha,)
+        draw.line((x1 + radius, y, x2 - radius, y), fill=color, width=1)
+
+
+def draw_subtle_texture(draw: ImageDraw.ImageDraw, xy: Tuple[float, float, float, float],
+                         radius: float, base_color: Tuple[int, int, int, int],
+                         noise_strength: float = 0.02):
+    """Add subtle noise texture for material feel."""
+    import random
+    x1, y1, x2, y2 = xy
+    w, h = int(x2 - x1), int(y2 - y1)
+    # Very subtle - just a few random pixels
+    for _ in range(int(w * h * noise_strength * 0.1)):
+        px = random.randint(x1 + radius, x2 - radius - 1)
+        py = random.randint(y1 + radius, y2 - radius - 1)
+        variation = random.randint(-8, 8)
+        r = max(0, min(255, base_color[0] + variation))
+        g = max(0, min(255, base_color[1] + variation))
+        b = max(0, min(255, base_color[2] + variation))
+        draw.point((px, py), fill=(r, g, b, base_color[3]))
+
+
 def nine_slice_grid(w: int, h: int, grid: Tuple[int, int]) -> List[Tuple[int, int, int, int]]:
     """Return 9-slice regions for a grid (cols, rows)."""
     cols, rows = grid
@@ -266,6 +329,487 @@ def draw_solid_color(theme: Theme, size: Tuple[int, int], color_key: str) -> Ima
 
 
 # ──────────────────────────────────────────────────────────────────────────────
+# Editor UI Panel/Window Generators (in-game UI backgrounds, bars, scrollbars)
+# ──────────────────────────────────────────────────────────────────────────────
+
+def generate_window_bg(theme: Theme, w: int, h: int, params: Dict) -> Image.Image:
+    """Professional window background with subtle gradient, inner shadow, and refined borders."""
+    bg_top = theme.parse_color_spec(params.get("bg_top", "panel_base"))
+    bg_bottom = theme.parse_color_spec(params.get("bg_bottom", "panel_alt"))
+    border = theme.parse_color_spec(params.get("border", "border_strong"))
+    border_inner = theme.parse_color_spec(params.get("border_inner", "border_subtle"))
+    radius = params.get("radius", 8)
+    gold_accent = params.get("gold_accent_top", True)
+
+    img = Image.new("RGBA", (w, h), (0, 0, 0, 0))
+    draw = ImageDraw.Draw(img)
+
+    # Main background with subtle vertical gradient
+    for y in range(h):
+        t = y / max(1, h - 1)
+        # Very subtle gradient
+        r = int(bg_top[0] + (bg_bottom[0] - bg_top[0]) * t * 0.3)
+        g = int(bg_top[1] + (bg_bottom[1] - bg_top[1]) * t * 0.3)
+        b = int(bg_top[2] + (bg_bottom[2] - bg_top[2]) * t * 0.3)
+        a = int(bg_top[3] + (bg_bottom[3] - bg_top[3]) * t)
+        draw.line((0, y, w, y), fill=(r, g, b, a))
+
+    # Inner highlight at top (1px)
+    draw.line((radius, 1, w - radius, 1), fill=theme.parse_color_spec("border_subtle@0.3"), width=1)
+
+    # Outer border
+    rounded_rect(draw, (0, 0, w - 1, h - 1), radius, fill=None, outline=border, width=1)
+
+    # Inner border (subtle, inset by 1px)
+    rounded_rect(draw, (1, 1, w - 2, h - 2), radius - 1, fill=None, outline=border_inner, width=1)
+
+    if gold_accent:
+        gold = theme.parse_color_spec("accent_gold")
+        gold_dim = theme.parse_color_spec("accent_gold@0.7")
+        # Refined gold accent - thin line at top, not overwhelming
+        draw.line((radius + 1, 2, w - radius - 1, 2), fill=gold, width=1)
+        # Tiny corner accents
+        accent_len = min(16, w // 8)
+        draw.line((radius + 1, 3, radius + 1 + accent_len, 3), fill=gold_dim, width=1)
+        draw.line((w - radius - 1 - accent_len, 3, w - radius - 1, 3), fill=gold_dim, width=1)
+
+    # Subtle texture/noise for material feel
+    draw_subtle_texture(draw, (radius, radius, w - radius, h - radius), radius - 1, bg_top, 0.008)
+
+    return img
+
+
+def generate_window_highlight(theme: Theme, w: int, h: int, params: Dict) -> Image.Image:
+    """Selection highlight overlay - subtle gold glow."""
+    color = theme.parse_color_spec(params.get("color", "accent_gold@0.08"))
+    border = theme.parse_color_spec(params.get("border", "accent_gold@0.5"))
+    radius = params.get("radius", 8)
+
+    img = Image.new("RGBA", (w, h), color)
+    draw = ImageDraw.Draw(img)
+    rounded_rect(draw, (0, 0, w - 1, h - 1), radius, fill=None, outline=border, width=1)
+
+    # Inner glow
+    inner = theme.parse_color_spec("accent_gold@0.04")
+    rounded_rect(draw, (1, 1, w - 2, h - 2), radius - 1, fill=None, outline=inner, width=1)
+
+    return img
+
+
+def generate_window_button(theme: Theme, w: int, h: int, params: Dict) -> Image.Image:
+    """Professional window control buttons with proper states."""
+    icon = params.get("icon", "close")
+    bg = theme.parse_color_spec(params.get("bg", "transparent"))
+    hover_bg = theme.parse_color_spec(params.get("hover_bg", "accent_gold@0.15"))
+    active_bg = theme.parse_color_spec(params.get("active_bg", "accent_gold@0.3"))
+    icon_color = theme.parse_color_spec(params.get("icon_color", "text_primary"))
+    hover_color = theme.parse_color_spec(params.get("hover_color", "accent_gold_bright"))
+
+    # We generate normal state; the game handles hover/active via texture states
+    img = Image.new("RGBA", (w, h), bg)
+    draw = ImageDraw.Draw(img)
+
+    # Button background with subtle rounding
+    btn_radius = min(w, h) // 2 - 2
+    cx, cy = w // 2, h // 2
+    size = min(w, h) // 2 - 4
+
+    # Draw icon with professional weight
+    stroke = 2 if icon != "close" else 2
+
+    if icon == "close":
+        # Clean X
+        draw.line((cx - size, cy - size, cx + size, cy + size), fill=icon_color, width=stroke)
+        draw.line((cx + size, cy - size, cx - size, cy + size), fill=icon_color, width=stroke)
+    elif icon == "maximize":
+        # Square outline
+        draw.rectangle((cx - size, cy - size, cx + size, cy + size), outline=icon_color, width=stroke)
+    elif icon == "minimize":
+        # Horizontal line
+        draw.line((cx - size, cy, cx + size, cy), fill=icon_color, width=stroke)
+    elif icon in ("pin", "pinned"):
+        # Pin icon - clean and recognizable
+        pin_h = size + 2
+        draw.line((cx, cy - pin_h // 2, cx, cy + pin_h // 2), fill=icon_color, width=stroke)
+        draw.ellipse((cx - 3, cy - pin_h // 2 - 3, cx + 3, cy - pin_h // 2 + 3), outline=icon_color, width=stroke)
+        if icon == "pinned":
+            draw.ellipse((cx - 3, cy - pin_h // 2 - 3, cx + 3, cy - pin_h // 2 + 3), fill=icon_color)
+
+    return img
+
+
+def generate_bottom_bar(theme: Theme, w: int, h: int, params: Dict) -> Image.Image:
+    """Professional bottom toolbar with subtle gradient and refined divider."""
+    bg_top = theme.parse_color_spec(params.get("bg_top", "panel_base"))
+    bg_bottom = theme.parse_color_spec(params.get("bg_bottom", "panel_alt"))
+    border_top = theme.parse_color_spec(params.get("border_top", "border_strong"))
+    gold_divider = params.get("gold_divider", True)
+
+    img = Image.new("RGBA", (w, h), (0, 0, 0, 0))
+    draw = ImageDraw.Draw(img)
+
+    # Subtle vertical gradient
+    for y in range(h):
+        t = y / max(1, h - 1)
+        r = int(bg_top[0] + (bg_bottom[0] - bg_top[0]) * t * 0.4)
+        g = int(bg_top[1] + (bg_bottom[1] - bg_top[1]) * t * 0.4)
+        b = int(bg_top[2] + (bg_bottom[2] - bg_top[2]) * t * 0.4)
+        a = int(bg_top[3] + (bg_bottom[3] - bg_top[3]) * t)
+        draw.line((0, y, w, y), fill=(r, g, b, a))
+
+    # Top border
+    draw.line((0, 0, w, 0), fill=border_top, width=1)
+
+    # Inner highlight
+    draw.line((0, 1, w, 1), fill=theme.parse_color_spec("border_subtle@0.3"), width=1)
+
+    if gold_divider:
+        gold = theme.parse_color_spec("accent_gold")
+        gold_strong = theme.parse_color_spec("accent_gold@0.8")
+        gold_subtle = theme.parse_color_spec("accent_gold@0.3")
+        # Refined double gold line
+        draw.line((0, 2, w, 2), fill=gold_strong, width=1)
+        draw.line((0, 3, w, 3), fill=gold_subtle, width=1)
+
+    return img
+
+
+def generate_bottom_bar_segment(theme: Theme, w: int, h: int, params: Dict) -> Image.Image:
+    """Individual button segment in bottom bar."""
+    bg = theme.parse_color_spec(params.get("bg", "panel_alt"))
+    border = theme.parse_color_spec(params.get("border", "border_subtle"))
+    gold_accent = params.get("gold_accent", True)
+
+    img = Image.new("RGBA", (w, h), bg)
+    draw = ImageDraw.Draw(img)
+
+    # Subtle border
+    draw.rectangle((0, 0, w - 1, h - 1), outline=border, width=1)
+
+    # Inner highlight top
+    draw.line((1, 1, w - 2, 1), fill=theme.parse_color_spec("border_subtle@0.4"), width=1)
+
+    if gold_accent:
+        gold = theme.parse_color_spec("accent_gold")
+        gold_mid = theme.parse_color_spec("accent_gold@0.6")
+        draw.line((1, 2, w - 2, 2), fill=gold_mid, width=1)
+
+    return img
+
+
+def generate_separator(theme: Theme, w: int, h: int, params: Dict) -> Image.Image:
+    """Professional separator line with gold accent."""
+    color = theme.parse_color_spec(params.get("color", "border_subtle"))
+    gold_accent = params.get("gold_accent", True)
+    orientation = params.get("orientation", "vertical")
+
+    img = Image.new("RGBA", (w, h), (0, 0, 0, 0))
+    draw = ImageDraw.Draw(img)
+
+    if orientation == "vertical":
+        cx = w // 2
+        draw.line((cx, 0, cx, h), fill=color, width=1)
+        if gold_accent:
+            gold = theme.parse_color_spec("accent_gold")
+            gold_mid = theme.parse_color_spec("accent_gold@0.7")
+            # Gold accent in middle third
+            y1, y2 = h // 3, 2 * h // 3
+            draw.line((cx, y1, cx, y2), fill=gold_mid, width=1)
+    else:
+        cy = h // 2
+        draw.line((0, cy, w, cy), fill=color, width=1)
+        if gold_accent:
+            gold = theme.parse_color_spec("accent_gold")
+            gold_mid = theme.parse_color_spec("accent_gold@0.7")
+            x1, x2 = w // 3, 2 * w // 3
+            draw.line((x1, cy, x2, cy), fill=gold_mid, width=1)
+
+    return img
+
+
+def generate_side_panel(theme: Theme, w: int, h: int, params: Dict) -> Image.Image:
+    """Side panel with subtle gradient and refined right border."""
+    bg = theme.parse_color_spec(params.get("bg", "panel_base"))
+    border_right = theme.parse_color_spec(params.get("border_right", "border_strong"))
+    gold_accent_top = params.get("gold_accent_top", True)
+
+    img = Image.new("RGBA", (w, h), bg)
+    draw = ImageDraw.Draw(img)
+
+    # Very subtle horizontal gradient (darker at right edge)
+    for x in range(w):
+        t = x / max(1, w - 1)
+        alpha = int(15 * t)  # Very subtle
+        if alpha > 0:
+            draw.line((x, 0, x, h), fill=(0, 0, 0, alpha))
+
+    # Right border
+    draw.line((w - 1, 0, w - 1, h), fill=border_right, width=1)
+
+    # Inner highlight
+    draw.line((w - 2, 0, w - 2, h), fill=theme.parse_color_spec("border_subtle@0.3"), width=1)
+
+    if gold_accent_top:
+        gold = theme.parse_color_spec("accent_gold")
+        gold_strong = theme.parse_color_spec("accent_gold@0.8")
+        gold_subtle = theme.parse_color_spec("accent_gold@0.3")
+        draw.line((0, 0, w - 2, 0), fill=gold_strong, width=1)
+        draw.line((0, 1, w - 2, 1), fill=gold_subtle, width=1)
+
+    return img
+
+
+def generate_side_panel_end(theme: Theme, w: int, h: int, params: Dict) -> Image.Image:
+    """Bottom end cap for side panel."""
+    return generate_side_panel(theme, w, h, params)
+
+
+def generate_top_panel(theme: Theme, w: int, h: int, params: Dict) -> Image.Image:
+    """Top panel with subtle gradient and refined bottom border."""
+    bg = theme.parse_color_spec(params.get("bg", "panel_base"))
+    border_bottom = theme.parse_color_spec(params.get("border_bottom", "border_strong"))
+    gold_divider = params.get("gold_divider", True)
+
+    img = Image.new("RGBA", (w, h), bg)
+    draw = ImageDraw.Draw(img)
+
+    # Subtle gradient (darker at bottom)
+    for y in range(h):
+        t = y / max(1, h - 1)
+        alpha = int(20 * t)
+        if alpha > 0:
+            draw.line((0, y, w, y), fill=(0, 0, 0, alpha))
+
+    # Bottom border
+    draw.line((0, h - 1, w, h - 1), fill=border_bottom, width=1)
+
+    # Inner highlight
+    draw.line((0, h - 2, w, h - 2), fill=theme.parse_color_spec("border_subtle@0.3"), width=1)
+
+    if gold_divider:
+        gold = theme.parse_color_spec("accent_gold")
+        gold_strong = theme.parse_color_spec("accent_gold@0.8")
+        gold_subtle = theme.parse_color_spec("accent_gold@0.3")
+        draw.line((0, h - 3, w, h - 3), fill=gold_strong, width=1)
+        draw.line((0, h - 4, w, h - 4), fill=gold_subtle, width=1)
+
+    return img
+
+
+def generate_scrollbar_track(theme: Theme, w: int, h: int, params: Dict) -> Image.Image:
+    """Professional scrollbar track with subtle depth."""
+    bg = theme.parse_color_spec(params.get("bg", "frame_bg"))
+    border = theme.parse_color_spec(params.get("border", "border_subtle"))
+    radius = params.get("radius", 4)
+
+    img = Image.new("RGBA", (w, h), bg)
+    draw = ImageDraw.Draw(img)
+
+    # Track background with subtle inner shadow at edges
+    rounded_rect(draw, (0, 0, w - 1, h - 1), radius, fill=None, outline=border, width=1)
+
+    # Inner highlight
+    inner = theme.parse_color_spec("border_subtle@0.2")
+    rounded_rect(draw, (1, 1, w - 2, h - 2), radius - 1, fill=None, outline=inner, width=1)
+
+    return img
+
+
+def generate_scrollbar_grab(theme: Theme, w: int, h: int, params: Dict) -> Image.Image:
+    """Professional scrollbar thumb with gradient and refined borders."""
+    bg_top = theme.parse_color_spec(params.get("bg_top", "accent_gold"))
+    bg_bottom = theme.parse_color_spec(params.get("bg_bottom", "accent_gold@0.8"))
+    border = theme.parse_color_spec(params.get("border", "border_strong"))
+    radius = params.get("radius", 4)
+
+    img = Image.new("RGBA", (w, h), (0, 0, 0, 0))
+    draw = ImageDraw.Draw(img)
+
+    # Vertical gradient on thumb
+    for y in range(h):
+        t = y / max(1, h - 1)
+        r = int(bg_top[0] + (bg_bottom[0] - bg_top[0]) * t)
+        g = int(bg_top[1] + (bg_bottom[1] - bg_top[1]) * t)
+        b = int(bg_top[2] + (bg_bottom[2] - bg_top[2]) * t)
+        a = int(bg_top[3] + (bg_bottom[3] - bg_top[3]) * t)
+        draw.line((1, y, w - 2, y), fill=(r, g, b, a))
+
+    # Borders
+    rounded_rect(draw, (0, 0, w - 1, h - 1), radius, fill=None, outline=border, width=1)
+
+    # Inner highlight left
+    inner = theme.parse_color_spec("accent_gold_bright@0.4")
+    draw.line((1, 1, 1, h - 2), fill=inner, width=1)
+
+    return img
+
+
+def generate_scrollbar_button(theme: Theme, w: int, h: int, params: Dict) -> Image.Image:
+    """Scrollbar up/down buttons with clean icons."""
+    direction = params.get("direction", "up")
+    bg = theme.parse_color_spec(params.get("bg", "panel_base"))
+    border = theme.parse_color_spec(params.get("border", "border_subtle"))
+    icon_color = theme.parse_color_spec(params.get("icon_color", "text_primary"))
+    hover_bg = theme.parse_color_spec(params.get("hover_bg", "accent_gold@0.15"))
+
+    img = Image.new("RGBA", (w, h), bg)
+    draw = ImageDraw.Draw(img)
+
+    # Button background
+    draw.rectangle((0, 0, w - 1, h - 1), outline=border, width=1)
+
+    # Inner highlight
+    draw.line((1, 1, w - 2, 1), fill=theme.parse_color_spec("border_subtle@0.3"), width=1)
+
+    cx, cy = w // 2, h // 2
+    size = min(w, h) // 3
+
+    if direction == "up":
+        # Up chevron
+        draw.polygon([(cx, cy - size), (cx - size, cy + size // 2), (cx + size, cy + size // 2)], fill=icon_color)
+    elif direction == "down":
+        # Down chevron
+        draw.polygon([(cx, cy + size), (cx - size, cy - size // 2), (cx + size, cy - size // 2)], fill=icon_color)
+
+    return img
+
+
+def generate_leftmenu_tabs(theme: Theme, w: int, h: int, params: Dict) -> Image.Image:
+    """Professional left menu tabs - clean, hierarchical, with clear active state."""
+    bg = theme.parse_color_spec(params.get("bg", "panel_base"))
+    border_right = theme.parse_color_spec(params.get("border_right", "border_strong"))
+    active_bg = theme.parse_color_spec(params.get("active_bg", "accent_gold@0.12"))
+    active_border = theme.parse_color_spec(params.get("active_border", "accent_gold@0.4"))
+    inactive_color = theme.parse_color_spec(params.get("inactive_color", "text_muted"))
+    active_color = theme.parse_color_spec(params.get("active_color", "text_primary"))
+    tab_height = params.get("tab_height", 42)
+
+    img = Image.new("RGBA", (w, h), bg)
+    draw = ImageDraw.Draw(img)
+
+    # Right border - clean single line
+    draw.line((w - 1, 0, w - 1, h), fill=border_right, width=1)
+
+    # Tab separators - very subtle
+    sep_color = theme.parse_color_spec("border_subtle@0.4")
+    num_tabs = h // tab_height
+    for i in range(1, num_tabs):
+        y = i * tab_height
+        if y < h:
+            draw.line((12, y, w - 12, y), fill=sep_color, width=1)
+
+    # Active tab (first one) - refined highlight
+    gold = theme.parse_color_spec("accent_gold")
+    gold_strong = theme.parse_color_spec("accent_gold@0.85")
+    # Background
+    draw.rectangle((1, 1, w - 3, tab_height - 1), fill=active_bg)
+    # Left accent bar (3px)
+    draw.rectangle((1, 2, 3, tab_height - 2), fill=gold_strong)
+    # Right border of active tab
+    draw.line((w - 3, 1, w - 3, tab_height - 1), fill=active_border, width=1)
+
+    # Tab labels/icons - professional typography
+    try:
+        font = ImageFont.truetype("segoeuib.ttf", 11)
+        icon_font = ImageFont.truetype("segoeui.ttf", 14)
+    except:
+        font = ImageFont.load_default()
+        icon_font = font
+
+    # Tab icons (Unicode symbols for category indication)
+    tab_icons = ["≡", "▦", "⌂", "⚙", "📋", "⚡"]  # General, Building, City, Tools, Lists, Power
+    tab_labels = ["GENERAL", "BUILD", "CITY", "TOOLS", "LISTS", "POWER"]
+
+    for i in range(min(num_tabs, len(tab_labels))):
+        y = i * tab_height + tab_height // 2
+        is_active = (i == 0)
+        color = active_color if is_active else inactive_color
+        icon = tab_icons[i] if i < len(tab_icons) else "▸"
+        label = tab_labels[i] if i < len(tab_labels) else f"TAB {i+1}"
+
+        # Icon
+        draw.text((16, y - 8), icon, font=icon_font, fill=color)
+        # Label
+        draw.text((40, y - 6), label, font=font, fill=color)
+
+    return img
+
+
+def generate_leftmenu_top_bar(theme: Theme, w: int, h: int, params: Dict) -> Image.Image:
+    """Top accent bar of left menu - refined gold with subtle depth."""
+    bg = theme.parse_color_spec(params.get("bg", "accent_gold"))
+    img = Image.new("RGBA", (w, h), bg)
+    draw = ImageDraw.Draw(img)
+
+    # Subtle gradient for depth
+    for y in range(h):
+        t = y / max(1, h - 1)
+        # Slightly darker at bottom
+        r = int(bg[0] * (1 - 0.15 * t))
+        g = int(bg[1] * (1 - 0.15 * t))
+        b = int(bg[2] * (1 - 0.15 * t))
+        draw.line((0, y, w, y), fill=(r, g, b, bg[3]))
+
+    # Bottom border
+    draw.line((0, h - 1, w, h - 1), fill=theme.parse_color_spec("border_strong@0.5"), width=1)
+
+    return img
+
+
+def generate_leftmenu_button(theme: Theme, w: int, h: int, params: Dict) -> Image.Image:
+    """Left menu navigation buttons (back, engine/tools)."""
+    icon_type = params.get("icon", "left")
+    bg = theme.parse_color_spec(params.get("bg", "panel_base"))
+    border = theme.parse_color_spec(params.get("border", "border_subtle"))
+    icon_color = theme.parse_color_spec(params.get("icon_color", "text_primary"))
+    hover_bg = theme.parse_color_spec(params.get("hover_bg", "accent_gold@0.15"))
+
+    img = Image.new("RGBA", (w, h), bg)
+    draw = ImageDraw.Draw(img)
+
+    # Button with subtle rounding
+    radius = min(w, h) // 4
+    rounded_rect(draw, (0, 0, w - 1, h - 1), radius, fill=None, outline=border, width=1)
+
+    # Inner highlight
+    inner = theme.parse_color_spec("border_subtle@0.3")
+    rounded_rect(draw, (1, 1, w - 2, h - 2), radius - 1, fill=None, outline=inner, width=1)
+
+    cx, cy = w // 2, h // 2
+    size = min(w, h) // 3
+
+    if icon_type == "left":
+        # Clean left arrow
+        draw.polygon([
+            (cx + size // 3, cy - size),
+            (cx - size // 3, cy),
+            (cx + size // 3, cy + size)
+        ], fill=icon_color)
+    elif icon_type == "engine":
+        # Gear/cog - clean and recognizable
+        # Outer circle
+        draw.ellipse((cx - size, cy - size, cx + size, cy + size), outline=icon_color, width=2)
+        # Inner circle
+        draw.ellipse((cx - size // 2, cy - size // 2, cx + size // 2, cy + size // 2), outline=icon_color, width=1)
+        # Teeth (8)
+        for i in range(8):
+            angle = i * 45 * 3.14159 / 180
+            r1 = size - 2
+            r2 = size + 3
+            x1 = cx + int(r1 * (1 if angle == 0 else -1 if abs(angle - 3.14) < 0.1 else 0))
+            y1 = cy + int(r1 * (1 if angle == 1.57 else -1 if angle == 4.71 else 0))
+            x2 = cx + int(r2 * (1 if angle == 0 else -1 if abs(angle - 3.14) < 0.1 else 0))
+            y2 = cy + int(r2 * (1 if angle == 1.57 else -1 if angle == 4.71 else 0))
+            if i % 2 == 0:  # Only cardinal directions for cleaner look
+                draw.line((x1, y1, x2, y2), fill=icon_color, width=2)
+    else:
+        # Generic - small square
+        draw.rectangle((cx - size // 2, cy - size // 2, cx + size // 2, cy + size // 2), outline=icon_color, width=2)
+
+    return img
+
+
+# ──────────────────────────────────────────────────────────────────────────────
 # Menu / Large Asset Generators
 # ──────────────────────────────────────────────────────────────────────────────
 
@@ -289,7 +833,7 @@ def generate_menu_background(theme: Theme, w: int, h: int, style: str) -> Image.
         draw.rectangle((w - 2, h - corner, w, h), fill=gold)
     elif style == "soviet_industrial_variant":
         gold = theme.parse_color_spec("accent_gold")
-        gold_alpha = gold[:3] + (30,)
+        gold_alpha = theme.parse_color_spec("accent_gold@0.12")
         for i in range(-h, w, 40):
             draw.line((i, 0, i + h, h), fill=gold_alpha, width=1)
     return img
@@ -886,6 +1430,18 @@ def get_source_dimensions(source_root: Path, item: Dict) -> Optional[Tuple[int, 
         with Image.open(src_path) as img:
             return img.size
     except Exception:
+        # Fallback: try to read PNG dimensions from raw IHDR chunk
+        if src_path.suffix.lower() == ".png":
+            try:
+                with open(src_path, "rb") as f:
+                    header = f.read(24)
+                    if header[:8] == b"\x89PNG\r\n\x1a\n":
+                        # IHDR chunk starts at byte 8, width/height at bytes 16-23
+                        import struct
+                        width, height = struct.unpack(">II", header[16:24])
+                        return (width, height)
+            except Exception:
+                pass
         return None
 
 
@@ -983,6 +1539,81 @@ def generate_asset(theme: Theme, item: Dict, source_root: Path) -> Dict[str, Any
         size = tuple(dims)
         color_key = params.get("color", "text_primary")
         img = draw_solid_color(theme, size, color_key)
+        results[item["name"]] = img
+
+    elif generator == "window_bg":
+        w, h = dims
+        img = generate_window_bg(theme, w, h, params)
+        results[item["name"]] = img
+
+    elif generator == "window_highlight":
+        w, h = dims
+        img = generate_window_highlight(theme, w, h, params)
+        results[item["name"]] = img
+
+    elif generator == "window_button":
+        size = dims[0]
+        img = generate_window_button(theme, size, size, params)
+        results[item["name"]] = img
+
+    elif generator == "bottom_bar":
+        w, h = dims
+        img = generate_bottom_bar(theme, w, h, params)
+        results[item["name"]] = img
+
+    elif generator == "bottom_bar_segment":
+        w, h = dims
+        img = generate_bottom_bar_segment(theme, w, h, params)
+        results[item["name"]] = img
+
+    elif generator == "separator":
+        w, h = dims
+        img = generate_separator(theme, w, h, params)
+        results[item["name"]] = img
+
+    elif generator == "side_panel":
+        w, h = dims
+        img = generate_side_panel(theme, w, h, params)
+        results[item["name"]] = img
+
+    elif generator == "side_panel_end":
+        w, h = dims
+        img = generate_side_panel_end(theme, w, h, params)
+        results[item["name"]] = img
+
+    elif generator == "top_panel":
+        w, h = dims
+        img = generate_top_panel(theme, w, h, params)
+        results[item["name"]] = img
+
+    elif generator == "leftmenu_tabs":
+        w, h = dims
+        img = generate_leftmenu_tabs(theme, w, h, params)
+        results[item["name"]] = img
+
+    elif generator == "leftmenu_top_bar":
+        w, h = dims
+        img = generate_leftmenu_top_bar(theme, w, h, params)
+        results[item["name"]] = img
+
+    elif generator == "leftmenu_button":
+        w, h = dims
+        img = generate_leftmenu_button(theme, w, h, params)
+        results[item["name"]] = img
+
+    elif generator == "scrollbar_track":
+        w, h = dims
+        img = generate_scrollbar_track(theme, w, h, params)
+        results[item["name"]] = img
+
+    elif generator == "scrollbar_grab":
+        w, h = dims
+        img = generate_scrollbar_grab(theme, w, h, params)
+        results[item["name"]] = img
+
+    elif generator == "scrollbar_button":
+        size = dims[0]
+        img = generate_scrollbar_button(theme, size, size, params)
         results[item["name"]] = img
 
     elif generator == "menu_background":

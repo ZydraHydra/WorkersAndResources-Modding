@@ -43,7 +43,8 @@
     "pill_green_bg": { "hex": "#1a3d1a", "rgba": [0.102, 0.239, 0.102, 1.0] },
     "pill_green_text": { "hex": "#9de093", "rgba": [0.616, 0.878, 0.576, 1.0] },
     "topbar_grad_start": { "hex": "#1b1e24", "rgba": [0.106, 0.118, 0.141, 1.0] },
-    "topbar_grad_end": { "hex": "#15171b", "rgba": [0.082, 0.090, 0.106, 1.0] }
+    "topbar_grad_end": { "hex": "#15171b", "rgba": [0.082, 0.090, 0.106, 1.0] },
+    "transparent": { "hex": "#00000000", "rgba": [0.0, 0.0, 0.0, 0.0] }
   },
   "typography": {
     "families": {
