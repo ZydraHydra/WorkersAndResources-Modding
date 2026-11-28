@@ -1,0 +1,333 @@
+{
+  "version": 1,
+  "mod_name": "GRMLUIOverhaul",
+  "description": "Asset manifest mapping every game UI asset to generator parameters for GRML-themed replacements",
+  "source_root": "E:/Program Files (x86)/Steam/steamapps/common/SovietRepublic/media_soviet",
+  "output_root": "media_overrides/GRMLUIOverhaul/media_soviet",
+  "presets": ["grml_dark", "grml_high_contrast"],
+  "assets": [
+    {
+      "category": "gui_widgets",
+      "source_dir": "gui/default",
+      "output_dir": "gui/default",
+      "items": [
+        {
+          "name": "button",
+          "source": "button.dds",
+          "format": "DDS",
+          "compression": "BC3",
+          "dimensions": [256, 128],
+          "mipmaps": true,
+          "generator": "nine_slice_button",
+          "params": {
+            "slice_grid": [3, 3],
+            "states": ["normal", "hover", "active", "disabled"],
+            "colors": {
+              "normal": { "bg": "panel_alt", "border": "border_strong", "text": "text_primary" },
+              "hover": { "bg": "panel_elevated", "border": "accent_gold", "text": "accent_gold_bright" },
+              "active": { "bg": "accent_gold@0.45", "border": "accent_gold", "text": "button_primary_text" },
+              "disabled": { "bg": "panel_alt@0.4", "border": "border_subtle", "text": "text_muted@0.4" }
+            },
+            "radius": 4
+          }
+        },
+        {
+          "name": "checkbox_off",
+          "source": "checkbox_off.dds",
+          "format": "DDS",
+          "compression": "BC3",
+          "dimensions": [32, 32],
+          "generator": "checkbox",
+          "params": { "state": "off", "check_color": "accent_gold_bright", "box_bg": "frame_bg", "box_border": "border_strong", "radius": 4 }
+        },
+        {
+          "name": "checkbox_on",
+          "source": "checkbox_on.dds",
+          "format": "DDS",
+          "compression": "BC3",
+          "dimensions": [32, 32],
+          "generator": "checkbox",
+          "params": { "state": "on", "check_color": "accent_gold_bright", "box_bg": "accent_gold@0.25", "box_border": "accent_gold", "radius": 4 }
+        },
+        {
+          "name": "radiobutton_off",
+          "source": "radiobutton_off.dds",
+          "format": "DDS",
+          "compression": "BC3",
+          "dimensions": [32, 32],
+          "generator": "radio_button",
+          "params": { "state": "off", "dot_color": "accent_gold_bright", "ring_bg": "frame_bg", "ring_border": "border_strong" }
+        },
+        {
+          "name": "radiobutton_on",
+          "source": "radiobutton_on.dds",
+          "format": "DDS",
+          "compression": "BC3",
+          "dimensions": [32, 32],
+          "generator": "radio_button",
+          "params": { "state": "on", "dot_color": "accent_gold_bright", "ring_bg": "accent_gold@0.25", "ring_border": "accent_gold" }
+        },
+        {
+          "name": "slider",
+          "source": "slider.dds",
+          "format": "DDS",
+          "compression": "BC3",
+          "dimensions": [256, 16],
+          "generator": "slider_track",
+          "params": { "orientation": "horizontal", "track_bg": "frame_bg", "track_border": "border_strong", "radius": 4, "fill_color": "accent_gold" }
+        },
+        {
+          "name": "sliderpoint",
+          "source": "sliderpoint.dds",
+          "format": "DDS",
+          "compression": "BC3",
+          "dimensions": [32, 32],
+          "generator": "slider_grab",
+          "params": { "states": ["normal", "hover", "active"], "colors": { "normal": "accent_gold", "hover": "accent_gold_bright", "active": "accent_gold_bright" }, "radius": 4 }
+        },
+        {
+          "name": "textbox",
+          "source": "textbox.dds",
+          "format": "DDS",
+          "compression": "BC3",
+          "dimensions": [256, 32],
+          "generator": "text_input",
+          "params": { "states": ["normal", "hover", "focus", "disabled"], "colors": { "normal": { "bg": "frame_bg", "border": "border_strong" }, "hover": { "bg": "frame_bg", "border": "border_strong" }, "focus": { "bg": "frame_bg", "border": "accent_gold" }, "disabled": { "bg": "panel_alt@0.4", "border": "border_subtle" } }, "radius": 4 }
+        },
+        {
+          "name": "combodrop",
+          "source": "combodrop.dds",
+          "format": "DDS",
+          "compression": "BC3",
+          "dimensions": [256, 128],
+          "generator": "combo_dropdown",
+          "params": { "bg": "panel_base", "border": "border_subtle", "radius": 6, "item_hover": "panel_elevated", "item_selected": "accent_gold@0.35" }
+        },
+        {
+          "name": "combocontrol",
+          "source": "combocontrol.dds",
+          "format": "DDS",
+          "compression": "BC3",
+          "dimensions": [32, 32],
+          "generator": "combo_control",
+          "params": { "bg": "frame_bg", "border": "border_strong", "radius": 4, "arrow_color": "text_primary" }
+        },
+        {
+          "name": "comboarrow",
+          "source": "comboarrow.dds",
+          "format": "DDS",
+          "compression": "BC3",
+          "dimensions": [32, 32],
+          "generator": "combo_arrow",
+          "params": { "color": "text_primary", "hover_color": "accent_gold_bright" }
+        },
+        {
+          "name": "comboslider",
+          "source": "comboslider.dds",
+          "format": "DDS",
+          "compression": "BC3",
+          "dimensions": [32, 32],
+          "generator": "combo_slider_track",
+          "params": { "bg": "frame_bg", "border": "border_strong", "grab_color": "accent_gold" }
+        },
+        {
+          "name": "combopoint",
+          "source": "combopoint.dds",
+          "format": "DDS",
+          "compression": "BC3",
+          "dimensions": [32, 32],
+          "generator": "combo_selector",
+          "params": { "bg": "accent_gold@0.2", "border": "accent_gold", "radius": 4 }
+        },
+        {
+          "name": "white",
+          "source": "white.dds",
+          "format": "DDS",
+          "compression": "BC1",
+          "dimensions": [16, 16],
+          "generator": "solid_color",
+          "params": { "color": "text_primary" }
+        }
+      ]
+    },
+    {
+      "category": "gui_config",
+      "source_dir": "gui",
+      "output_dir": "gui",
+      "items": [
+        {
+          "name": "default_ini",
+          "source": "default.ini",
+          "format": "INI",
+          "generator": "ini_template",
+          "params": {
+            "template": "templates/skin/gui_default.ini.tpl",
+            "substitutions": {
+              "FONT_FACE": "Arial",
+              "FONT_SIZE": 14,
+              "TEXT_COLOR_NORMAL": "0xFFECE7DC",
+              "TEXT_COLOR_SHADOW": "0xFF000000",
+              "TEXT_COLOR_DISABLED": "0xFF9AA0AA",
+              "TEXT_COLOR_SELECTED": "0xFF000000",
+              "BUTTON_BG_NORMAL": "0xFF21252C",
+              "BUTTON_BG_HOVER": "0xFF262B33",
+              "BUTTON_BG_ACTIVE": "0x73D4A853",
+              "BUTTON_BORDER": "0xFF3A404A",
+              "BUTTON_TEXT": "0xFFECE7DC",
+              "CHECKBOX_BG_ON": "0x40D4A853",
+              "CHECKBOX_BORDER_ON": "0xFFD4A853",
+              "CHECKBOX_BG_OFF": "0xFF0F1114",
+              "CHECKBOX_BORDER_OFF": "0xFF3A404A",
+              "SLIDER_TRACK": "0xFF0F1114",
+              "SLIDER_GRAB": "0xFFD4A853",
+              "TEXTBOX_BG": "0xFF0F1114",
+              "TEXTBOX_BORDER": "0xFF3A404A",
+              "TEXTBOX_BORDER_FOCUS": "0xFFD4A853",
+              "COMBO_BG": "0xFF0F1114",
+              "COMBO_BORDER": "0xFF3A404A",
+              "COMBO_DROPDOWN_BG": "0xFF191C21",
+              "COMBO_DROPDOWN_BORDER": "0xFF2A2E35",
+              "WHITE_TEXTURE": "0xFFECE7DC"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "category": "menu",
+      "source_dir": "menu",
+      "output_dir": "menu",
+      "items": [
+        { "name": "background", "source": "background.png", "format": "PNG", "generator": "menu_background", "params": { "style": "soviet_industrial", "base_color": "bg_primary", "accent": "accent_gold", "overlay_pattern": "subtle_grid" } },
+        { "name": "background2", "source": "background2.png", "format": "PNG", "generator": "menu_background", "params": { "style": "soviet_industrial_variant", "base_color": "bg_primary", "accent": "accent_gold", "overlay_pattern": "diagonal_lines" } },
+        { "name": "background3", "source": "background3.png", "format": "PNG", "generator": "menu_background", "params": { "style": "soviet_industrial_variant", "base_color": "bg_primary", "accent": "accent_gold_bright", "overlay_pattern": "radial_gradient" } },
+        { "name": "bottommenu_area", "source": "bottommenu_area.png", "format": "PNG", "generator": "menu_bar", "params": { "bg": "panel_base", "border_top": "border_subtle", "height": 200, "gold_accent_line": true } },
+        { "name": "devlogo", "source": "devlogo.png", "format": "PNG", "generator": "logo", "params": { "text": "GRML", "font": "Segoe UI Bold", "size": 48, "color": "accent_gold_bright", "bg": "transparent" } },
+        { "name": "hint_window", "source": "hint_window.png", "format": "PNG", "generator": "panel_card", "params": { "bg": "panel_base", "border": "border_subtle", "radius": 6, "title_color": "accent_gold_bright", "title_font": "Segoe UI Bold" } },
+        { "name": "loading_star", "source": "loading_star.png", "format": "PNG", "generator": "loading_spinner", "params": { "style": "star", "color": "accent_gold", "bg": "transparent", "frames": 8 } },
+        { "name": "loading_star_demo", "source": "loading_star_demo.png", "format": "PNG", "generator": "loading_spinner", "params": { "style": "star", "color": "accent_gold_bright", "bg": "transparent", "frames": 8, "badge": "DEMO" } },
+        { "name": "loading_wheel", "source": "loading_wheel.png", "format": "PNG", "generator": "loading_spinner", "params": { "style": "wheel", "color": "accent_gold", "bg": "transparent", "segments": 12 } },
+        { "name": "logo", "source": "logo.png", "format": "PNG", "generator": "logo", "params": { "text": "WORKERS & RESOURCES", "subtitle": "SOVIET REPUBLIC", "font": "Square", "size": 72, "color": "accent_gold_bright", "bg": "bg_primary", "gold_accent_line": true } },
+        { "name": "logo_demo", "source": "logo_demo.png", "format": "PNG", "generator": "logo", "params": { "text": "WORKERS & RESOURCES", "subtitle": "SOVIET REPUBLIC (DEMO)", "font": "Square", "size": 72, "color": "accent_gold_bright", "bg": "bg_primary", "gold_accent_line": true, "badge": "DEMO" } },
+        { "name": "photo_window", "source": "photo_window.png", "format": "PNG", "generator": "photo_frame", "params": { "bg": "panel_base", "border": "border_subtle", "radius": 6, "inner_shadow": true, "gold_corners": true } },
+        { "name": "publogo", "source": "publogo.png", "format": "PNG", "generator": "logo", "params": { "text": "GLORIOUS REPUBLIC", "font": "Buran", "size": 36, "color": "accent_gold", "bg": "transparent" } },
+        { "name": "strip", "source": "strip.png", "format": "PNG", "generator": "strip", "params": { "style": "horizontal", "bg": "panel_base", "border": "border_subtle", "gold_dividers": true } },
+        { "name": "strip_wide", "source": "strip_wide.png", "format": "PNG", "generator": "strip", "params": { "style": "horizontal_wide", "bg": "panel_base", "border": "border_subtle", "gold_dividers": true } }
+      ]
+    },
+    {
+      "category": "controlimages",
+      "source_dir": "controlimages",
+      "output_dir": "controlimages",
+      "items": [
+        { "name": "keyboard_small", "source": "keyboard_small.png", "format": "PNG", "generator": "key_hint", "params": { "template": "key_small", "bg": "panel_alt", "border": "border_strong", "text_color": "text_primary", "radius": 4, "key_label_color": "accent_gold_bright" } },
+        { "name": "keyboard_big", "source": "keyboard_big.png", "format": "PNG", "generator": "key_hint", "params": { "template": "key_big", "bg": "panel_alt", "border": "border_strong", "text_color": "text_primary", "radius": 4, "key_label_color": "accent_gold_bright" } },
+        { "name": "keyboard_up", "source": "keyboard_up.png", "format": "PNG", "generator": "key_hint", "params": { "template": "arrow_up", "bg": "panel_alt", "border": "border_strong", "arrow_color": "accent_gold_bright", "radius": 4 } },
+        { "name": "keyboard_down", "source": "keyboard_down.png", "format": "PNG", "generator": "key_hint", "params": { "template": "arrow_down", "bg": "panel_alt", "border": "border_strong", "arrow_color": "accent_gold_bright", "radius": 4 } },
+        { "name": "keyboard_left", "source": "keyboard_left.png", "format": "PNG", "generator": "key_hint", "params": { "template": "arrow_left", "bg": "panel_alt", "border": "border_strong", "arrow_color": "accent_gold_bright", "radius": 4 } },
+        { "name": "keyboard_right", "source": "keyboard_right.png", "format": "PNG", "generator": "key_hint", "params": { "template": "arrow_right", "bg": "panel_alt", "border": "border_strong", "arrow_color": "accent_gold_bright", "radius": 4 } },
+        { "name": "keyboard_awsd", "source": "keyboard_awsd.png", "format": "PNG", "generator": "key_hint", "params": { "template": "wasd_cluster", "bg": "panel_alt", "border": "border_strong", "text_color": "text_primary", "radius": 4, "highlight_color": "accent_gold" } },
+        { "name": "keyboard_arrowkeys", "source": "keyboard_arrowkeys.png", "format": "PNG", "generator": "key_hint", "params": { "template": "arrow_cluster", "bg": "panel_alt", "border": "border_strong", "arrow_color": "accent_gold_bright", "radius": 4 } },
+        { "name": "mouse_button", "source": "mouse_button.png", "format": "PNG", "generator": "mouse_hint", "params": { "template": "mouse_generic", "bg": "panel_alt", "border": "border_strong", "button_color": "accent_gold", "radius": 4 } },
+        { "name": "mouse_button_lmb", "source": "mouse_button_lmb.png", "format": "PNG", "generator": "mouse_hint", "params": { "template": "mouse_lmb", "bg": "panel_alt", "border": "border_strong", "button_color": "accent_gold", "radius": 4 } },
+        { "name": "mouse_button_rmb", "source": "mouse_button_rmb.png", "format": "PNG", "generator": "mouse_hint", "params": { "template": "mouse_rmb", "bg": "panel_alt", "border": "border_strong", "button_color": "semantic_danger", "radius": 4 } },
+        { "name": "mouse_button_mmb", "source": "mouse_button_mmb.png", "format": "PNG", "generator": "mouse_hint", "params": { "template": "mouse_mmb", "bg": "panel_alt", "border": "border_strong", "button_color": "accent_gold", "radius": 4 } },
+        { "name": "mouse_button_scroll", "source": "mouse_button_scroll.png", "format": "PNG", "generator": "mouse_hint", "params": { "template": "mouse_scroll", "bg": "panel_alt", "border": "border_strong", "wheel_color": "accent_gold_bright", "radius": 4 } },
+        { "name": "mouse_left", "source": "mouse_left.png", "format": "PNG", "generator": "mouse_gesture", "params": { "direction": "left", "bg": "transparent", "arrow_color": "accent_gold_bright" } },
+        { "name": "mouse_right", "source": "mouse_right.png", "format": "PNG", "generator": "mouse_gesture", "params": { "direction": "right", "bg": "transparent", "arrow_color": "accent_gold_bright" } },
+        { "name": "mouse_up", "source": "mouse_up.png", "format": "PNG", "generator": "mouse_gesture", "params": { "direction": "up", "bg": "transparent", "arrow_color": "accent_gold_bright" } },
+        { "name": "mouse_down", "source": "mouse_down.png", "format": "PNG", "generator": "mouse_gesture", "params": { "direction": "down", "bg": "transparent", "arrow_color": "accent_gold_bright" } },
+        { "name": "mouse_middle", "source": "mouse_middle.png", "format": "PNG", "generator": "mouse_gesture", "params": { "direction": "middle", "bg": "transparent", "click_color": "accent_gold" } },
+        {
+          "name": "xinput_set",
+          "source": "xinput_*.png",
+          "format": "PNG",
+          "generator": "gamepad_button_set",
+          "params": {
+            "face_buttons": { "A": "semantic_green", "B": "semantic_danger", "X": "accent_gold", "Y": "semantic_warn" },
+            "dpad": "accent_gold_bright",
+            "shoulders": "text_primary",
+            "triggers": "accent_gold",
+            "sticks": "text_muted",
+            "start_back": "text_muted",
+            "bg": "panel_alt",
+            "border": "border_strong",
+            "radius": 4
+          }
+        },
+        {
+          "name": "joystick_set",
+          "source": "joystick_*.png",
+          "format": "PNG",
+          "generator": "joystick_axis_set",
+          "params": {
+            "pov": "accent_gold_bright",
+            "buttons": "text_primary",
+            "sliders": "text_muted",
+            "rotz": "accent_gold",
+            "bg": "panel_alt",
+            "border": "border_strong",
+            "radius": 4
+          }
+        },
+        {
+          "name": "config_images_ini",
+          "source": "config_images.ini",
+          "format": "INI",
+          "generator": "ini_template",
+          "params": {
+            "template": "templates/skin/controlimages_config.ini.tpl",
+            "substitutions": {
+              "TEXT_COLOR_DEFAULT": "0xFF000000",
+              "TEXT_COLOR_LIGHT": "0xFFFFFFFF",
+              "TEXT_OFFSET_X_SMALL": -20,
+              "TEXT_OFFSET_Y_SMALL": -26,
+              "TEXT_OFFSET_X_BIG": -45,
+              "TEXT_OFFSET_Y_BIG": -20,
+              "KEY_HINT_BG": "0xFF21252C",
+              "KEY_HINT_BORDER": "0xFF3A404A",
+              "KEY_HINT_TEXT": "0xFFECE7DC",
+              "KEY_HINT_LABEL": "0xFFE8C476",
+              "ARROW_COLOR": "0xFFE8C476",
+              "MOUSE_BTN_LMB": "0xFFD4A853",
+              "MOUSE_BTN_RMB": "0xFFE2584D",
+              "MOUSE_BTN_MMB": "0xFFD4A853",
+              "MOUSE_BTN_SCROLL": "0xFFE8C476",
+              "GAMEPAD_A": "0xFF69B864",
+              "GAMEPAD_B": "0xFFE2584D",
+              "GAMEPAD_X": "0xFFD4A853",
+              "GAMEPAD_Y": "0xFFE5A93C",
+              "GAMEPAD_DPAD": "0xFFE8C476",
+              "GAMEPAD_SHOULDER": "0xFFECE7DC",
+              "GAMEPAD_TRIGGER": "0xFFD4A853",
+              "JOYSTICK_POV": "0xFFE8C476"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "category": "fonts",
+      "source_dir": "fontsbitmap/data",
+      "output_dir": "fontsbitmap/data",
+      "items": [
+        { "name": "arial", "source_fnt": "arial.fnt", "source_png": "arial_0.png", "format": "BMFont", "generator": "font_atlas", "params": { "face": "Segoe UI", "size": 64, "bold": false, "italic": false, "outline": false, "color": "text_primary", "outline_color": "bg_primary", "chars": "standard_latin" } },
+        { "name": "square", "source_fnt": "square.fnt", "source_png": "square_0.png", "format": "BMFont", "generator": "font_atlas", "params": { "face": "Square", "size": 128, "bold": false, "italic": false, "outline": false, "color": "accent_gold_bright", "outline_color": "bg_primary", "chars": "cyrillic_latin" } },
+        { "name": "buran", "source_fnt": "buran.fnt", "source_png": "buran_0.png", "format": "BMFont", "generator": "font_atlas", "params": { "face": "Buran", "size": 103, "bold": false, "italic": false, "outline": false, "color": "accent_gold", "outline_color": "bg_primary", "y_adj": -0.15, "chars": "cyrillic_latin" } },
+        { "name": "sans", "source_fnt": "sans.fnt", "source_png": "sans_0.png", "format": "BMFont", "generator": "font_atlas", "params": { "face": "Cascadia Code", "size": 115, "bold": false, "italic": false, "outline": false, "color": "text_primary", "outline_color": "bg_primary", "chars": "standard_latin" } },
+        { "name": "courier", "source_fnt": "courier.fnt", "source_png": "courier_0.png", "format": "BMFont", "generator": "font_atlas", "params": { "face": "Consolas", "size": 64, "bold": false, "italic": false, "outline": false, "color": "text_primary", "outline_color": "bg_primary", "chars": "standard_latin" } }
+      ]
+    },
+    {
+      "category": "font_configs",
+      "source_dir": "fontsbitmap",
+      "output_dir": "fontsbitmap",
+      "items": [
+        { "name": "font_config_ini", "source": "font_config.ini", "format": "INI", "generator": "ini_template", "params": { "template": "templates/skin/font_config.ini.tpl", "substitutions": {} } },
+        { "name": "font_config_ch_ini", "source": "font_config_ch.ini", "format": "INI", "generator": "copy", "params": {} },
+        { "name": "font_config_jp_ini", "source": "font_config_jp.ini", "format": "INI", "generator": "copy", "params": {} },
+        { "name": "font_config_kr_ini", "source": "font_config_kr.ini", "format": "INI", "generator": "copy", "params": {} }
+      ]
+    }
+  ]
+}

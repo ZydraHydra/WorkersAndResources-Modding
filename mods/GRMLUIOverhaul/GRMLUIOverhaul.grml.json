@@ -1,0 +1,38 @@
+{
+    "schemaVersion": 1,
+    "id": "zydrahydra.grml_ui_overhaul",
+    "name": "GRML UI Overhaul",
+    "version": "1.0.0",
+    "author": "ZydraHydra",
+    "description": "Complete GRML-themed UI reskin for Workers & Resources: Soviet Republic. Replaces all widget textures, menu backgrounds, control hints, and fonts with the Glorious Republic Mod Loader's dark-gold industrial aesthetic. Zero hooks — pure VFS asset overrides via GRML's built-in launcher redirection. No DLL, no runtime code.",
+    "dll": "",
+    "loaderApi": {
+        "min": 2,
+        "max": 2
+    },
+    "supportedGameVersions": [],
+    "requiredSymbols": [],
+    "optionalSymbols": [],
+    "dependencies": [],
+    "conflicts": [],
+    "loadBefore": [],
+    "loadAfter": [],
+    "defaultPriority": 50,
+    "enabledByDefault": true,
+    "required_offsets": [],
+    "optional_offsets": [],
+    "vfsOverrides": [
+        {
+            "id": "grml_ui_overhaul",
+            "displayName": "GRML UI Overhaul",
+            "source": "Local",
+            "paths": [
+                "media_soviet/gui/default",
+                "media_soviet/menu",
+                "media_soviet/controlimages",
+                "media_soviet/fontsbitmap"
+            ],
+            "enabledByDefault": true
+        }
+    ]
+}
