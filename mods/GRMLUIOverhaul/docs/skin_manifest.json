@@ -197,6 +197,7 @@
       "category": "menu",
       "source_dir": "menu",
       "output_dir": "menu",
+      "enabled": false,
       "items": [
         { "name": "background", "source": "background.png", "format": "PNG", "generator": "menu_background", "params": { "style": "soviet_industrial", "base_color": "bg_primary", "accent": "accent_gold", "overlay_pattern": "subtle_grid" } },
         { "name": "background2", "source": "background2.png", "format": "PNG", "generator": "menu_background", "params": { "style": "soviet_industrial_variant", "base_color": "bg_primary", "accent": "accent_gold", "overlay_pattern": "diagonal_lines" } },
