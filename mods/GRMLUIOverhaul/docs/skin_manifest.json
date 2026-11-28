@@ -16,8 +16,7 @@
           "source": "button.dds",
           "format": "DDS",
           "compression": "BC3",
-          "dimensions": [256, 128],
-          "mipmaps": true,
+          "mipmaps": false,
           "generator": "nine_slice_button",
           "params": {
             "slice_grid": [3, 3],
@@ -36,7 +35,6 @@
           "source": "checkbox_off.dds",
           "format": "DDS",
           "compression": "BC3",
-          "dimensions": [32, 32],
           "generator": "checkbox",
           "params": { "state": "off", "check_color": "accent_gold_bright", "box_bg": "frame_bg", "box_border": "border_strong", "radius": 4 }
         },
@@ -45,7 +43,6 @@
           "source": "checkbox_on.dds",
           "format": "DDS",
           "compression": "BC3",
-          "dimensions": [32, 32],
           "generator": "checkbox",
           "params": { "state": "on", "check_color": "accent_gold_bright", "box_bg": "accent_gold@0.25", "box_border": "accent_gold", "radius": 4 }
         },
@@ -54,7 +51,6 @@
           "source": "radiobutton_off.dds",
           "format": "DDS",
           "compression": "BC3",
-          "dimensions": [32, 32],
           "generator": "radio_button",
           "params": { "state": "off", "dot_color": "accent_gold_bright", "ring_bg": "frame_bg", "ring_border": "border_strong" }
         },
@@ -63,7 +59,6 @@
           "source": "radiobutton_on.dds",
           "format": "DDS",
           "compression": "BC3",
-          "dimensions": [32, 32],
           "generator": "radio_button",
           "params": { "state": "on", "dot_color": "accent_gold_bright", "ring_bg": "accent_gold@0.25", "ring_border": "accent_gold" }
         },
@@ -72,7 +67,6 @@
           "source": "slider.dds",
           "format": "DDS",
           "compression": "BC3",
-          "dimensions": [256, 16],
           "generator": "slider_track",
           "params": { "orientation": "horizontal", "track_bg": "frame_bg", "track_border": "border_strong", "radius": 4, "fill_color": "accent_gold" }
         },
@@ -81,7 +75,6 @@
           "source": "sliderpoint.dds",
           "format": "DDS",
           "compression": "BC3",
-          "dimensions": [32, 32],
           "generator": "slider_grab",
           "params": { "states": ["normal", "hover", "active"], "colors": { "normal": "accent_gold", "hover": "accent_gold_bright", "active": "accent_gold_bright" }, "radius": 4 }
         },
@@ -90,7 +83,6 @@
           "source": "textbox.dds",
           "format": "DDS",
           "compression": "BC3",
-          "dimensions": [256, 32],
           "generator": "text_input",
           "params": { "states": ["normal", "hover", "focus", "disabled"], "colors": { "normal": { "bg": "frame_bg", "border": "border_strong" }, "hover": { "bg": "frame_bg", "border": "border_strong" }, "focus": { "bg": "frame_bg", "border": "accent_gold" }, "disabled": { "bg": "panel_alt@0.4", "border": "border_subtle" } }, "radius": 4 }
         },
@@ -99,7 +91,6 @@
           "source": "combodrop.dds",
           "format": "DDS",
           "compression": "BC3",
-          "dimensions": [256, 128],
           "generator": "combo_dropdown",
           "params": { "bg": "panel_base", "border": "border_subtle", "radius": 6, "item_hover": "panel_elevated", "item_selected": "accent_gold@0.35" }
         },
@@ -108,7 +99,6 @@
           "source": "combocontrol.dds",
           "format": "DDS",
           "compression": "BC3",
-          "dimensions": [32, 32],
           "generator": "combo_control",
           "params": { "bg": "frame_bg", "border": "border_strong", "radius": 4, "arrow_color": "text_primary" }
         },
@@ -117,7 +107,6 @@
           "source": "comboarrow.dds",
           "format": "DDS",
           "compression": "BC3",
-          "dimensions": [32, 32],
           "generator": "combo_arrow",
           "params": { "color": "text_primary", "hover_color": "accent_gold_bright" }
         },
@@ -126,7 +115,6 @@
           "source": "comboslider.dds",
           "format": "DDS",
           "compression": "BC3",
-          "dimensions": [32, 32],
           "generator": "combo_slider_track",
           "params": { "bg": "frame_bg", "border": "border_strong", "grab_color": "accent_gold" }
         },
@@ -135,7 +123,6 @@
           "source": "combopoint.dds",
           "format": "DDS",
           "compression": "BC3",
-          "dimensions": [32, 32],
           "generator": "combo_selector",
           "params": { "bg": "accent_gold@0.2", "border": "accent_gold", "radius": 4 }
         },
@@ -144,7 +131,6 @@
           "source": "white.dds",
           "format": "DDS",
           "compression": "BC1",
-          "dimensions": [16, 16],
           "generator": "solid_color",
           "params": { "color": "text_primary" }
         }
@@ -152,6 +138,7 @@
     },
     {
       "category": "gui_config",
+      "enabled": false,
       "source_dir": "gui",
       "output_dir": "gui",
       "items": [
@@ -225,6 +212,7 @@
     },
     {
       "category": "fonts",
+      "enabled": false,
       "source_dir": "fontsbitmap/data",
       "output_dir": "fontsbitmap/data",
       "items": [
@@ -237,6 +225,7 @@
     },
     {
       "category": "font_configs",
+      "enabled": false,
       "source_dir": "fontsbitmap",
       "output_dir": "fontsbitmap",
       "items": [

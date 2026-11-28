@@ -4,9 +4,11 @@
 
 > **Important:** This mod **requires Glorious Republic Mod Loader (GRML)** for asset overrides. It is a **pure content pack** — no DLL, no runtime code, no F9 tab. The GRML Launcher's built-in VFS mounts the overrides at startup.
 
-Complete GRML-themed UI reskin for **Workers & Resources: Soviet Republic** (`SOVIET64.exe`). Replaces all widget textures, main menu backgrounds, control hint images, and bitmap fonts with the **Glorious Republic Mod Loader's dark-gold industrial aesthetic** — unifying the launcher, F9 overlay, and in-game UI into one visual language.
+Reskins the in-game UI widgets of **Workers & Resources: Soviet Republic** (`SOVIET64.exe`) with the **Glorious Republic Mod Loader's dark-gold industrial aesthetic** — the same palette used by the GRML launcher and F9 overlay.
 
-**Zero runtime hooks. Zero DLL.** Pure GRML Launcher VFS asset overrides. No `CreateFileW` hooks, no memory patching, no AOB scanning, no offset dependencies. Safe across game updates — regenerate with `build_skin.py` if vanilla UI layout changes.
+The **main menu, loading screens, control hints and bitmap fonts are intentionally left vanilla** in this release. They are generated only when their source asset exists and their format is fully understood; replacing a game font with an incompatible `.fnt` crashes the renderer, so fonts stay off until the binary BMFont pipeline is implemented.
+
+**Zero runtime hooks. Zero DLL.** Pure GRML Launcher VFS asset overrides. No `CreateFileW` hooks, no memory patching, no AOB scanning, no offset dependencies. Safe across game updates — regenerate with `build_skin.py` when vanilla UI layout changes.
 
 [![Steam Workshop](https://img.shields.io/badge/Steam_Workshop-GRML_UI_Overhaul-orange?logo=steam)](https://steamcommunity.com/sharedfiles/filedetails/?id=XXXXXXXXXX)
 [![GRML](https://img.shields.io/badge/GRML-Required-gold?logo=github)](https://github.com/ZydraHydra/GloriousRepublicModLoader)
@@ -26,7 +28,7 @@ Complete GRML-themed UI reskin for **Workers & Resources: Soviet Republic** (`SO
    (Tip: create a Desktop shortcut or add as Non-Steam Game in Steam.)
 4. In the GRML Launcher, go to the **VFS Overrides** tab.
 5. Find **GRML UI Overhaul** in the pack list, tick **Enabled**, and click **Launch**.
-6. Launch the game — the UI is now reskinned.
+6. Launch the game — the in-game widgets are now reskinned.
 
 ### Not Supported: TesmioLoader / RML / Manual
 
@@ -34,15 +36,13 @@ This mod **only works with GRML** because it relies on GRML's launcher VFS overr
 
 ---
 
-## What Gets Reskinned (47+ files)
+## What Gets Reskinned (14 files)
 
 | Category | Path | Files |
 |----------|------|-------|
-| **Widget Frames** | `gui/default/` | Button (9-slice, 4 states), Checkbox, Radio, Slider, Textbox, Combobox (control, arrow, dropdown, slider, selector), white.dds |
-| **Main Menu** | `menu/` | 3 backgrounds, logo, dev logo, loading star/wheel, hint window, photo frame, horizontal strips |
-| **Control Hints** | `controlimages/` | Keyboard (8 key sizes), Mouse (5 buttons/gestures), XInput Gamepad (face, dpad, shoulders, triggers, sticks, start/back), Joystick (POV, sliders, rotate) |
-| **Bitmap Fonts** | `fontsbitmap/data/` | Arial (64pt), Square (128pt), Buran (103pt), Sans (115pt), Courier (64pt) — regenerated with GRML gold accents |
-| **Font Config** | `fontsbitmap/` | font_config.ini (+ ch/jp/kr variants) |
+| **Widget Frames** | `gui/default/` | `button.dds` (9-slice), `checkbox_off/on.dds`, `radiobutton_off/on.dds`, `slider.dds`, `sliderpoint.dds`, `textbox.dds`, `combodrop.dds`, `combocontrol.dds`, `comboarrow.dds`, `comboslider.dds`, `combopoint.dds`, `white.dds` |
+
+Every replacement keeps the **exact vanilla filename, pixel dimensions and DDS format** (DXT5, `white.dds` DXT1) so the engine's GUI loader accepts it without any code changes. Files whose source asset is missing are skipped rather than guessed.
 
 ---
 
@@ -52,26 +52,64 @@ This mod **only works with GRML** because it relies on GRML's launcher VFS overr
 |---------|---------|---------------|
 | Button | Blue-gray, flat | Dark panel (`#21252c`), gold hover (`#d4a853`), gold active |
 | Checkbox | Generic | Dark box, gold checkmark, gold border when checked |
+| Radio | Generic | Dark ring, gold dot |
 | Slider | Blue track | Dark track (`#0f1114`), gold grab (`#d4a853`) |
-| Main Menu | Brown Soviet | Dark (`#131518`), gold corner accents, industrial grid |
-| Loading Wheel | Red star | Gold wheel (`#d4a853`), dark segments |
-| Font (Arial) | White | `#ece7dc` warm off-white, gold highlight glyphs |
+| Textbox | Blue frame | Dark field, gold border on focus |
+| Combobox | Blue frame | Dark frame, gold selector |
+
+---
+
+## Local Testing (from source)
+
+The pack is generated, not hand-painted. GRML reads local packs from **the game folder**, not the launcher folder:
+
+```
+<GameDir>\media_overrides\<PackName>\media_soviet\...
+```
+
+Build, validate and deploy in one go:
+
+```powershell
+# From repo root
+python mods/GRMLUIOverhaul/tools/build_skin.py --preview
+python mods/GRMLUIOverhaul/tools/validate_pack.py
+powershell -ExecutionPolicy Bypass -File mods/GRMLUIOverhaul/tools/deploy_test.ps1
+```
+
+`deploy_test.ps1` resolves `game_path` from GRML's own `grml.ini`, mirrors the pack into
+`<GameDir>\media_overrides\GRMLUIOverhaul\`, and enables `local:GRMLUIOverhaul` in
+`%LOCALAPPDATA%\GRML\grml_vfs.ini`. It never touches Steam Workshop content.
+
+For rapid iteration, point the pack folder at the repo with a directory junction instead of copying:
+
+```powershell
+# Run as Administrator, once
+New-Item -ItemType Junction `
+  -Path "<GameDir>\media_overrides\GRMLUIOverhaul" `
+  -Target "E:\____PROJECTS\WorkersAndResources-Modding\mods\GRMLUIOverhaul\media_overrides\GRMLUIOverhaul"
+```
+
+Then re-run `build_skin.py` and relaunch — no copy step.
 
 ---
 
 ## Generating Variants
 
-The mod includes a procedural generator (`tools/build_skin.py`) that builds all assets from `theme_tokens.json` + `skin_manifest.json`.
+The mod includes a procedural generator (`tools/build_skin.py`) that builds assets from `theme_tokens.json` + `skin_manifest.json`, reading dimensions and formats from the actual game files.
 
 ```powershell
 # From repo root
-python mods/GRMLUIOverhaul/tools/build_skin.py                    # Default: grml_dark
+python mods/GRMLUIOverhaul/tools/build_skin.py                              # Default: grml_dark
 python mods/GRMLUIOverhaul/tools/build_skin.py --preset grml_high_contrast  # WCAG AA variant
 ```
 
 Output: `mods/GRMLUIOverhaul/media_overrides/GRMLUIOverhaul/media_soviet/...`
 
-Then enable the pack in GRML Launcher → VFS Overrides and relaunch.
+The generator writes DXT1/DXT5 `.dds` files directly (pure Python BC1/BC3 encoder in
+`tools/dds_writer.py`), so **no texconv or other external tool is required**.
+
+Categories can be switched on or off in `docs/skin_manifest.json` via `"enabled": true|false`.
+`menu`, `controlimages`, `fonts` and `font_configs` are currently disabled.
 
 ---
 
@@ -95,9 +133,10 @@ Then enable the pack in GRML Launcher → VFS Overrides and relaunch.
 
 If a WRSR patch changes UI layout (new widget, renamed texture, different atlas):
 
-1. Update `skin_manifest.json` with new source dimensions/format
-2. Run `build_skin.py` (both presets if desired)
-3. Re-enable the pack in GRML Launcher and relaunch
+1. Update `docs/skin_manifest.json` if a source file was renamed or added.
+2. Run `build_skin.py` (both presets if desired). Items whose source asset is missing are skipped.
+3. Run `validate_pack.py` — it fails if a generated file has the wrong name, size or DDS format.
+4. Deploy with `deploy_test.ps1` (or your junction) and relaunch.
 
 No DLL rebuild needed — there is no DLL.
 
@@ -107,27 +146,29 @@ No DLL rebuild needed — there is no DLL.
 
 ```
 GRMLUIOverhaul/ (Workshop item)
-├── GRMLUIOverhaul.grml.json     # Declares VFS override pack
-├── media_overrides/             # Generated assets (gitignored, built via build_skin.py)
+├── GRMLUIOverhaul.grml.json     # Declares the VFS override pack
+├── media_overrides/             # Generated assets (built via build_skin.py)
 │   └── GRMLUIOverhaul/
 │       └── media_soviet/
-│           ├── gui/default/          # .dds textures + default.ini
-│           ├── menu/                 # .png backgrounds
-│           ├── controlimages/        # .png + config_images.ini
-│           └── fontsbitmap/          # .fnt + .png + font_config.ini
-└── tools/build_skin.py           # Procedural generator
+│           └── gui/default/     # 14 .dds widget textures
+├── tools/
+│   ├── build_skin.py            # Procedural generator
+│   ├── dds_writer.py            # Pure-Python BC1/BC3 DDS encoder
+│   ├── validate_pack.py         # Name/size/format check against the game files
+│   └── deploy_test.ps1          # Local test deploy into <GameDir>\media_overrides
+└── docs/                        # Theme tokens, manifest, design notes
 ```
 
-**How it works:** GRML Launcher reads `grml_vfs.ini`, mounts `media_overrides/GRMLUIOverhaul/` as a VFS layer over `media_soviet/` at process startup — before the game loads any UI assets. Zero runtime code involved.
+**How it works:** GRML indexes `<GameDir>\media_overrides\<PackName>\media_soviet\` as a VFS layer over the game's `media_soviet` folder at process startup — before the game loads any UI assets. Zero runtime code involved.
 
 ---
 
 ## Credits
 
 - **GRML Theme** — Glorious Republic Mod Loader (ZydraHydra)
-- **Asset Pipeline** — Procedural generation via `build_skin.py` (Pillow + NumPy + texconv)
-- **Font Rendering** — BMFont format via freetype-py
-- **VFS** — GRML Launcher built-in `grml::vfs_redirect`
+- **Asset Pipeline** — Procedural generation via `build_skin.py` (Pillow + NumPy)
+- **DDS Encoding** — `dds_writer.py` (BC1/BC3, no external tools)
+- **VFS** — GRML's built-in media VFS (`vfs_index` / redirect)
 
 ---
 

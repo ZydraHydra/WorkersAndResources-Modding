@@ -2,7 +2,7 @@
   "gameVersionBadge": "WRSR 1.2.0.9",
   "hotkeyBadge": "GRML LAUNCHER VFS",
   "title": "GRML UI OVERHAUL",
-  "subtitle": "Complete GRML-themed dark-gold industrial UI reskin via VFS overrides",
+  "subtitle": "GRML-themed dark-gold industrial in-game widget reskin via VFS overrides",
   "pills": [
     "PURE CONTENT PACK",
     "EARLY ALPHA",
@@ -16,14 +16,14 @@
     { "label": "Runtime Log", "active": false }
   ],
   "hookStatus": "Layer 1: VFS Asset Overrides (GRML Launcher)  |  No DLL, No Hooks",
-  "windowDesc": "Replaces all widget textures, menu backgrounds, control hints & fonts with GRML palette.",
+  "windowDesc": "Replaces button, checkbox, radio, slider, textbox and combobox textures with the GRML palette.",
   "sliders": [
     { "label": "Asset Pack Status", "valueText": "Enable in GRML Launcher", "fraction": 1.0 },
-    { "label": "Generated Textures", "valueText": "47 files", "fraction": 0.85 },
-    { "label": "Font Atlases", "valueText": "5 faces", "fraction": 1.0 }
+    { "label": "Generated Widgets", "valueText": "14 DDS files", "fraction": 1.0 },
+    { "label": "Theme Presets", "valueText": "2 (dark / high contrast)", "fraction": 0.5 }
   ],
   "presets": ["Enable in GRML Launcher", "Regenerate Assets", "View GRML Docs"],
   "footerCounter": "Early Alpha - Pure VFS Content Pack",
-  "tagline": "One visual language — launcher, overlay, and in-game UI unified",
+  "tagline": "One visual language for the in-game UI",
   "footer": "GRML Launcher VFS | Zero Hooks | No DLL | Safe for All Game Versions"
 }

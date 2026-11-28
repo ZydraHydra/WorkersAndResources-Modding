@@ -8,7 +8,6 @@ generates GRML-themed replacements into VFS output directory.
 import json
 import os
 import sys
-import subprocess
 import shutil
 from pathlib import Path
 from typing import Dict, Any, List, Tuple, Optional
@@ -23,6 +22,8 @@ except ImportError as e:
     print("Install: pip install pillow numpy")
     sys.exit(1)
 
+from dds_writer import write_dds
+
 # ──────────────────────────────────────────────────────────────────────────────
 # Config & Paths
 # ──────────────────────────────────────────────────────────────────────────────
@@ -35,8 +36,6 @@ TEMPLATE_DIR = REPO_ROOT / "mods" / "GRMLUIOverhaul" / "docs" / "skin"
 OUTPUT_ROOT = REPO_ROOT / "mods" / "GRMLUIOverhaul" / "media_overrides" / "GRMLUIOverhaul" / "media_soviet"
 DIST_DIR = REPO_ROOT / "mods" / "GRMLUIOverhaul" / "dist"
 PREVIEW_SHEET = DIST_DIR / "preview_sheet.png"
-
-TEXCONV = shutil.which("texconv") or (REPO_ROOT / "tools" / "texconv.exe")
 
 # ──────────────────────────────────────────────────────────────────────────────
 # Theme Token Access
@@ -113,33 +112,23 @@ def nine_slice_grid(w: int, h: int, grid: Tuple[int, int]) -> List[Tuple[int, in
     return regions
 
 
-def draw_button_states(theme: Theme, w: int, h: int, grid: Tuple[int, int],
-                       radius: int) -> Image.Image:
-    """Generate button atlas with 4 states × 9-slice."""
-    states = ["default", "hover", "active", "disabled"]
-    cols, rows = grid
-    atlas = Image.new("RGBA", (w * len(states), h), (0, 0, 0, 0))
-    draw = ImageDraw.Draw(atlas)
+def draw_button_state(theme: Theme, w: int, h: int, grid: Tuple[int, int],
+                      radius: int, state: str = "default") -> Image.Image:
+    """Generate a single 9-slice button texture (the game tints it per state).
 
-    for si, state in enumerate(states):
-        bs = theme.button_states[state]
-        bg = theme.parse_color_spec(bs["bg"])
-        border = theme.parse_color_spec(bs["border"])
+    The texture is sampled as a 9-slice grid, so the frame is drawn once over
+    the whole image: drawing each slice separately would leave visible seams
+    along the slice boundaries.
+    """
+    img = Image.new("RGBA", (w, h), (0, 0, 0, 0))
+    draw = ImageDraw.Draw(img)
 
-        for ry in range(rows):
-            for rx in range(cols):
-                x1 = si * w + rx * (w // cols)
-                y1 = ry * (h // rows)
-                x2 = si * w + (rx + 1) * (w // cols) if rx < cols - 1 else si * w + w
-                y2 = (ry + 1) * (h // rows) if ry < rows - 1 else h
+    bs = theme.button_states[state]
+    bg = theme.parse_color_spec(bs["bg"])
+    border = theme.parse_color_spec(bs["border"])
 
-                is_corner = (rx in (0, cols - 1)) and (ry in (0, rows - 1))
-                is_edge = (rx in (0, cols - 1)) ^ (ry in (0, rows - 1))
-
-                rounded_rect(draw, (x1, y1, x2, y2), radius if is_corner else 0,
-                             fill=bg, outline=border if is_edge or is_corner else None, width=1)
-
-    return atlas
+    rounded_rect(draw, (0, 0, w - 1, h - 1), radius, fill=bg, outline=border, width=1)
+    return img
 
 
 def draw_checkbox(theme: Theme, size: int, state: str) -> Image.Image:
@@ -232,13 +221,6 @@ def draw_combo_dropdown(theme: Theme, w: int, h: int, radius: int) -> Image.Imag
     bg = theme.parse_color_spec("panel_base")
     border = theme.parse_color_spec("border_subtle")
     rounded_rect(draw, (0, 0, w, h), radius, fill=bg, outline=border, width=1)
-
-    item_h = 24
-    for i in range(h // item_h):
-        y = i * item_h
-        if i % 2 == 0:
-            hover = theme.parse_color_spec("accent_gold@0.2")
-            draw.rectangle((2, y + 2, w - 2, y + item_h - 2), fill=hover)
     return img
 
 
@@ -821,35 +803,18 @@ def process_ini_template(template_path: Path, substitutions: Dict[str, str]) -> 
 
 
 # ──────────────────────────────────────────────────────────────────────────────
-# DDS Writer (via texconv)
+# DDS Writer (pure Python, no texconv dependency)
 # ──────────────────────────────────────────────────────────────────────────────
 
-def save_dds(png_path: Path, dds_path: Path, compression: str, mipmaps: bool) -> bool:
-    if not TEXCONV or not TEXCONV.exists():
-        # PNG already saved at png_path; just skip DDS conversion
-        print(f"  [WARN] texconv not found — keeping PNG: {png_path.name}")
+def save_dds(img: Image.Image, dds_path: Path, compression: str, mipmaps: bool) -> bool:
+    """Encode ``img`` as a DXT1/DXT5 DDS file. Returns True on success."""
+    try:
+        write_dds(img, dds_path, compression=compression, mipmaps=mipmaps)
+    except Exception as exc:  # pragma: no cover - defensive
+        print(f"  [ERR] DDS encode failed for {dds_path.name}: {exc}")
         return False
-
-    args = [
-        str(TEXCONV),
-        "-f", compression,
-        "-o", str(dds_path.parent),
-        "-y",
-    ]
-    if mipmaps:
-        args.append("-m")
-    else:
-        args.append("-m 1")
-    args.append(str(png_path))
-
-    result = subprocess.run(args, capture_output=True, text=True)
-    if result.returncode != 0:
-        print(f"  [ERR] texconv failed: {result.stderr}")
-        shutil.copy2(png_path, dds_path.with_suffix('.png'))
-        return False
-    else:
-        print(f"  [OK] DDS: {dds_path.name} ({compression})")
-        return True
+    print(f"  [OK] DDS: {dds_path.name} ({compression})")
+    return True
 
 
 # ──────────────────────────────────────────────────────────────────────────────
@@ -902,24 +867,26 @@ def build_preview_sheet(theme: Theme, generated_assets: Dict[str, Image.Image]) 
 # Helper: read dimensions from source file
 # ──────────────────────────────────────────────────────────────────────────────
 
-def get_source_dimensions(source_root: Path, item: Dict) -> Tuple[int, int]:
-    """Read dimensions from source file, or return from item if available."""
-    if "dimensions" in item:
-        return tuple(item["dimensions"])
+def get_source_dimensions(source_root: Path, item: Dict) -> Optional[Tuple[int, int]]:
+    """Read the pixel dimensions of the asset this item replaces.
+
+    Returns ``None`` when the source file is missing or unreadable; callers
+    skip generation in that case so the pack never ships a replacement whose
+    size does not match the game's asset.
+    """
     source_file = item.get("source")
     if not source_file:
-        return (64, 64)  # default fallback
+        return None
     src_path = source_root / source_file
-    if src_path.exists():
-        # Only try to open image files
-        suffix = src_path.suffix.lower()
-        if suffix in ['.png', '.dds', '.tga', '.jpg', '.jpeg', '.bmp']:
-            try:
-                with Image.open(src_path) as img:
-                    return img.size
-            except Exception:
-                pass
-    return (64, 64)  # default fallback
+    if not src_path.exists():
+        return None
+    if src_path.suffix.lower() not in (".png", ".dds", ".tga", ".jpg", ".jpeg", ".bmp"):
+        return None
+    try:
+        with Image.open(src_path) as img:
+            return img.size
+    except Exception:
+        return None
 
 
 # ──────────────────────────────────────────────────────────────────────────────
@@ -933,17 +900,21 @@ def generate_asset(theme: Theme, item: Dict, source_root: Path) -> Dict[str, Any
 
     # Skip dimension reading for generators that don't need it
     skip_dims = generator in ("ini_template", "copy", "font_atlas", "gamepad_button_set", "joystick_axis_set")
-    
-    # Get dimensions from source file or item
-    dims = (64, 64)  # default
+
+    # Get dimensions from the source asset; skip the item when it is missing.
+    dims = None
     if not skip_dims:
         dims = get_source_dimensions(source_root, item)
+        if dims is None:
+            print(f"  [SKIP] source asset missing: {item.get('source', item['name'])}")
+            return {}
 
     if generator == "nine_slice_button":
         w, h = dims
         grid = tuple(params.get("slice_grid", [3, 3]))
         radius = params.get("radius", 4)
-        img = draw_button_states(theme, w, h, grid, radius)
+        states = params.get("states", ["default"])
+        img = draw_button_state(theme, w, h, grid, radius, states[0] if states else "default")
         results[item["name"]] = img
 
     elif generator == "checkbox":
@@ -968,17 +939,17 @@ def generate_asset(theme: Theme, item: Dict, source_root: Path) -> Dict[str, Any
         size = dims[0]
         states = params.get("states", ["normal"])
         radius = params.get("radius", 4)
-        for state in states:
-            img = draw_slider_grab(theme, size, state, radius)
-            results[f"{item['name']}_{state}"] = img
+        state = states[0] if states else "normal"
+        img = draw_slider_grab(theme, size, state, radius)
+        results[item["name"]] = img
 
     elif generator == "text_input":
         w, h = dims
         radius = params.get("radius", 4)
         states = params.get("states", ["normal"])
-        for state in states:
-            img = draw_text_input(theme, w, h, state, radius)
-            results[f"{item['name']}_{state}"] = img
+        state = states[0] if states else "normal"
+        img = draw_text_input(theme, w, h, state, radius)
+        results[item["name"]] = img
 
     elif generator == "combo_dropdown":
         w, h = dims
@@ -1015,18 +986,18 @@ def generate_asset(theme: Theme, item: Dict, source_root: Path) -> Dict[str, Any
         results[item["name"]] = img
 
     elif generator == "menu_background":
-        w, h = 1920, 1080
+        w, h = dims
         style = params.get("style", "soviet_industrial")
         img = generate_menu_background(theme, w, h, style)
         results[item["name"]] = img
 
     elif generator == "menu_bar":
-        w, h = 1920, 200
+        w, h = dims
         img = generate_menu_bar(theme, w, h)
         results[item["name"]] = img
 
     elif generator == "logo":
-        w, h = 800, 400
+        w, h = dims
         text = params.get("text", "GRML")
         subtitle = params.get("subtitle", "")
         font = params.get("font", "Segoe UI Bold")
@@ -1036,13 +1007,13 @@ def generate_asset(theme: Theme, item: Dict, source_root: Path) -> Dict[str, Any
         results[item["name"]] = img
 
     elif generator == "panel_card":
-        w, h = 400, 300
+        w, h = dims
         title = params.get("title", "")
         img = generate_panel_card(theme, w, h, title)
         results[item["name"]] = img
 
     elif generator == "loading_spinner":
-        size = params.get("size", 128)
+        size = dims[0]
         style = params.get("style", "star")
         color = params.get("color", "accent_gold")
         frames = params.get("frames", 8)
@@ -1053,12 +1024,12 @@ def generate_asset(theme: Theme, item: Dict, source_root: Path) -> Dict[str, Any
         results[item["name"]] = imgs[0]
 
     elif generator == "photo_frame":
-        w, h = 600, 450
+        w, h = dims
         img = generate_photo_frame(theme, w, h)
         results[item["name"]] = img
 
     elif generator == "strip":
-        w, h = 2560 if params.get("wide") else 1920, 100
+        w, h = dims
         img = generate_strip(theme, w, h, wide=params.get("wide", False))
         results[item["name"]] = img
 
@@ -1120,7 +1091,8 @@ def main():
     parser.add_argument("--output", type=Path, default=OUTPUT_ROOT,
                         help="Output directory (VFS root)")
     parser.add_argument("--preview", action="store_true", help="Generate preview contact sheet")
-    parser.add_argument("--clean", action="store_true", help="Clean output directory first")
+    parser.add_argument("--clean", action="store_true", default=True, help="Clean output directory first (default)")
+    parser.add_argument("--no-clean", dest="clean", action="store_false", help="Keep existing output files")
     args = parser.parse_args()
 
     with open(args.tokens, "r", encoding="utf-8") as f:
@@ -1180,15 +1152,15 @@ def main():
                     elif isinstance(img, Image.Image):
                         src_ext = Path(item.get("source", name)).suffix.lower()
                         if src_ext == ".dds":
-                            png_path = out_dir / f"{out_name}.png"
-                            img.save(png_path, "PNG")
                             dds_path = out_dir / f"{out_name}.dds"
                             compression = item.get("compression", "BC3")
-                            mipmaps = item.get("mipmaps", True)
-                            dds_ok = save_dds(png_path, dds_path, compression, mipmaps)
-                            if dds_ok:
-                                png_path.unlink(missing_ok=True)
-                            all_generated[f"{cat_name}/{out_name}.dds" if dds_ok else f"{cat_name}/{out_name}.png"] = img
+                            mipmaps = item.get("mipmaps", False)
+                            if save_dds(img, dds_path, compression, mipmaps):
+                                all_generated[f"{cat_name}/{out_name}.dds"] = img
+                            else:
+                                png_path = out_dir / f"{out_name}.png"
+                                img.save(png_path, "PNG")
+                                all_generated[f"{cat_name}/{out_name}.png"] = img
                         else:
                             png_path = out_dir / f"{out_name}.png"
                             img.save(png_path, "PNG")
@@ -1202,6 +1174,8 @@ def main():
                 traceback.print_exc()
 
     for category in manifest["assets"]:
+        if category.get("enabled", True) is False:
+            continue
         for item in category["items"]:
             if item.get("generator") == "ini_template":
                 template_name = item["params"].get("template", "")
@@ -1227,6 +1201,8 @@ def main():
                     print(f"  [OK] INI: {out_path.relative_to(output_root)}")
 
     for category in manifest["assets"]:
+        if category.get("enabled", True) is False:
+            continue
         for item in category["items"]:
             if item.get("generator") == "copy":
                 src = source_root / category["source_dir"] / item["source"]
