@@ -155,8 +155,8 @@ See `theme_tokens.json` (generated alongside this document) for JSON schema cons
 
 ## Generation Notes for Skin Pipeline
 
-1. **DDS textures** (`gui/default/*.dds`): Rebuild as BC1 (opaque) or BC3 (alpha) at exact source dimensions. Preserve UV atlas layout if any.
-2. **PNG textures** (`menu/`, `controlimages/`): Regenerate at source resolution, sRGB color space.
-3. **Font atlases** (`.fnt` + `.png`): Re-render glyphs at same size/face using GRML palette (gold accent for highlight glyphs if any).
-4. **INI configs** (`default.ini`, `config_images.ini`, `font_config.ini`): Update texture paths if filenames change; keep structure identical.
+1. **DDS textures** (`gui/default/*.dds`): Rebuild as BC1 (opaque) or BC3 (alpha) at exact source dimensions. Preserve UV atlas layout if any. **Shipped in 1.0.0.**
+2. **PNG textures** (`menu/`, `controlimages/`): Regenerate at source resolution, sRGB color space. **Deferred** — categories are disabled in `skin_manifest.json`.
+3. **Font atlases** (`.fnt` + `.dds` pages): Re-render glyphs at same size/face using GRML palette. **Deferred** — the game uses binary BMFont with DDS page atlases; a text `.fnt` crashes the renderer.
+4. **INI configs** (`default.ini`, `config_images.ini`, `font_config.ini`): Update texture paths if filenames change; keep structure identical. **Not shipped** — the widgets keep their vanilla filenames, so no INI changes are needed.
 5. **Contact sheet**: Generate `dist/preview_sheet.png` with all elements in all states (normal/hover/active/disabled) for visual QA.

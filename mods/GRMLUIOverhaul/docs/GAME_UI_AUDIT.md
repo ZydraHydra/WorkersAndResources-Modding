@@ -22,76 +22,63 @@
 | `comboslider.dds` | DDS (BC3) | 32×32 | RGBA | Combobox scrollbar track | ✅ Full |
 | `radiobutton_off.dds` | DDS (BC3) | 32×32 | RGBA | Radio button unselected | ✅ Full |
 | `radiobutton_on.dds` | DDS (BC3) | 32×32 | RGBA | Radio button selected | ✅ Full |
-| `slider.dds` | DDS (BC3) | 256×16 | RGBA | Slider track (horizontal) | ✅ Full |
+| `slider.dds` | DDS (BC3) | 128×32 | RGBA | Slider track (horizontal) | ✅ Full |
 | `sliderpoint.dds` | DDS (BC3) | 32×32 | RGBA | Slider grab/handle | ✅ Full |
-| `textbox.dds` | DDS (BC3) | 256×32 | RGBA | Text input field frame | ✅ Full |
-| `white.dds` | DDS (BC1) | 16×16 | RGB | Solid white (selector tint) | ✅ Full |
+| `textbox.dds` | DDS (BC3) | 256×128 | RGBA | Text input field frame | ✅ Full |
+| `white.dds` | DDS (BC1) | 16×16 | RGBA | Solid white (selector tint) | ✅ Full |
+
+> All 14 widget textures are shipped. No mipmaps (the vanilla files have none either).
 
 **Config:** `gui/default.ini` — Defines widget sizes, fonts, texture mappings, color multipliers (ARGB hex).
 
 ---
 
-### 2. Main Menu Assets (`menu/`)
+### 2. Main Menu Assets (`menu/`) — **deferred (vanilla for now)**
 
 | File | Format | Dimensions | Role | Layer 1 Override |
 |------|--------|------------|------|------------------|
-| `background.png` | PNG | 1920×1080 | Main menu background | ✅ Full |
-| `background2.png` | PNG | 1920×1080 | Alt background | ✅ Full |
-| `background3.png` | PNG | 1920×1080 | Alt background | ✅ Full |
-| `bottommenu_area.png` | PNG | ~800×200 | Bottom menu bar | ✅ Full |
-| `devlogo.png` | PNG | ~300×100 | Developer logo | ✅ Full |
-| `hint_window.png` | PNG | ~400×300 | Hint/tooltip window | ✅ Full |
-| `loading_star.png` | PNG | 128×128 | Loading animation | ✅ Full |
-| `loading_star_demo.png` | PNG | 128×128 | Demo loading | ✅ Full |
-| `loading_wheel.png` | PNG | 256×256 | Loading spinner | ✅ Full |
-| `logo.png` | PNG | ~800×400 | Game logo | ✅ Full |
-| `logo_demo.png` | PNG | ~800×400 | Demo logo | ✅ Full |
-| `photo_window.png` | PNG | ~600×450 | Photo viewer frame | ✅ Full |
-| `publogo.png` | PNG | ~400×200 | Publisher logo | ✅ Full |
-| `strip.png` | PNG | ~1920×100 | Horizontal strip | ✅ Full |
-| `strip_wide.png` | PNG | ~2560×100 | Wide strip | ✅ Full |
-| `photos/` | PNG | Various | Menu photo gallery | ✅ Full |
+| `background.png` | PNG | 2424×1664 | Main menu background | ⏸ Deferred |
+| `background2.png` | PNG | 2424×1664 | Alt background | ⏸ Deferred |
+| `background3.png` | PNG | 2424×1664 | Alt background | ⏸ Deferred |
+| `bottommenu_area.png` | PNG | 512×512 | Bottom menu bar | ⏸ Deferred |
+| `devlogo.png` | PNG | 1000×500 | Developer logo | ⏸ Deferred |
+| `hint_window.png` | PNG | 1024×128 | Hint/tooltip window | ⏸ Deferred |
+| `loading_star.png` | PNG | 256×256 | Loading animation | ⏸ Deferred |
+| `loading_star_demo.png` | PNG | 256×256 | Demo loading | ⏸ Deferred |
+| `loading_wheel.png` | PNG | 256×256 | Loading spinner | ⏸ Deferred |
+| `logo.png` | PNG | 1500×500 | Game logo | ⏸ Deferred |
+| `logo_demo.png` | PNG | 1500×500 | Demo logo | ⏸ Deferred |
+| `photo_window.png` | PNG | 940×680 | Photo viewer frame | ⏸ Deferred |
+| `publogo.png` | PNG | 1024×1024 | Publisher logo | ⏸ Deferred |
+| `strip.png` | PNG | 650×700 | Vertical strip | ⏸ Deferred |
+| `strip_wide.png` | PNG | 1200×700 | Wide strip | ⏸ Deferred |
+| `photos/` | PNG | Various | Menu photo gallery | ⏸ Deferred |
+
+> **Crash note:** these are PNGs, so a wrong-sized replacement is loaded and used directly. The early generator emitted hardcoded sizes (1920×1080 backgrounds, 1920×100 strips, 800×400 logos) that did not match vanilla and crashed the renderer. The category stays disabled until each generator reads its source dimensions.
 
 ---
 
-### 3. Control Hint Images (`controlimages/`)
+### 3. Control Hint Images (`controlimages/`) — **deferred (vanilla for now)**
 
-| File | Format | Dimensions | Role | Layer 1 Override |
-|------|--------|------------|------|------------------|
-| `keyboard_small.png` | PNG | 64×64 | Key hint (standard) | ✅ Full |
-| `keyboard_big.png` | PNG | 128×64 | Key hint (wide: Tab, Enter, Shift) | ✅ Full |
-| `keyboard_up.png` | PNG | 64×64 | Arrow up | ✅ Full |
-| `keyboard_down.png` | PNG | 64×64 | Arrow down | ✅ Full |
-| `keyboard_left.png` | PNG | 64×64 | Arrow left | ✅ Full |
-| `keyboard_right.png` | PNG | 64×64 | Arrow right | ✅ Full |
-| `keyboard_awsd.png` | PNG | 64×64 | WASD cluster | ✅ Full |
-| `keyboard_arrowkeys.png` | PNG | 64×64 | Arrow cluster | ✅ Full |
-| `mouse_button.png` | PNG | 64×64 | Generic mouse button | ✅ Full |
-| `mouse_button_lmb.png` | PNG | 64×64 | Left mouse button | ✅ Full |
-| `mouse_button_rmb.png` | PNG | 64×64 | Right mouse button | ✅ Full |
-| `mouse_button_mmb.png` | PNG | 64×64 | Middle mouse button | ✅ Full |
-| `mouse_button_scroll.png` | PNG | 64×64 | Scroll wheel | ✅ Full |
-| `mouse_left.png` | PNG | 128×128 | Mouse left gesture | ✅ Full |
-| `mouse_right.png` | PNG | 128×128 | Mouse right gesture | ✅ Full |
-| `mouse_up.png` | PNG | 128×128 | Mouse up gesture | ✅ Full |
-| `mouse_down.png` | PNG | 128×128 | Mouse down gesture | ✅ Full |
-| `mouse_middle.png` | PNG | 128×128 | Mouse middle gesture | ✅ Full |
-| `xinput_*.png` | PNG | 64×64 / 92×92 | Gamepad buttons/sticks | ✅ Full |
-| `joystick_*.png` | PNG | 64×64 / 96×128 | Joystick axes/POV | ✅ Full |
+Real contents: 8 keyboard images, 5 mouse buttons + 5 mouse gestures, 26 XInput images, 30 joystick images, plus `config_images.ini`.
 
 **Config:** `config_images.ini` — Maps `C3D_KEY_*` / `C3D_MOUSE_*` / `C3D_GAMEPAD_*` / `C3D_JOYSTICK_*` functions to images with scale, text overlay, offsets, colors.
 
 ---
 
-### 4. Bitmap Fonts (`fontsbitmap/data/`)
+### 4. Bitmap Fonts (`fontsbitmap/data/`) — **deferred (vanilla for now)**
 
-| Font Face | Files | Size | Format | Role | Layer 1 Override |
-|-----------|-------|------|--------|------|------------------|
-| Arial | `arial.fnt` + `arial_0.png` | 64pt | BMFont | Default UI font | ✅ Full |
-| Square | `square.fnt` + `square_0.png` | 128pt | BMFont | Titles/headers | ✅ Full |
-| Buran | `buran.fnt` + `buran_0.png` | 103pt | BMFont | Soviet-style headers | ✅ Full |
-| Sans | `sans.fnt` + `sans_0.png` | 115pt | BMFont | Clean UI | ✅ Full |
-| Courier | `courier.fnt` + `courier_0.png` | 64pt | BMFont | Monospace/debug | ✅ Full |
+The game uses **binary BMFont** files (`BMF` header, block-based) with **DDS page atlases**, not text `.fnt` + PNG:
+
+| Font Face | Files | Format | Role | Layer 1 Override |
+|-----------|-------|--------|------|------------------|
+| Arial | `arial.fnt` + `arial_0..3.dds` | Binary BMFont + DXT5 | Default UI font | ⏸ Deferred |
+| Square | `square.fnt` + `square_0..1.dds` | Binary BMFont + DXT5 | Titles/headers | ⏸ Deferred |
+| Buran | `buran.fnt` + `buran_0.dds` | Binary BMFont + DXT5 | Soviet-style headers | ⏸ Deferred |
+| Sans | `sans.fnt` + `sans_0..2.dds` | Binary BMFont + DXT5 | Clean UI | ⏸ Deferred |
+| Courier | `courier.fnt` + `courier_0..2.dds` | Binary BMFont + DXT5 | Monospace/debug | ⏸ Deferred |
+
+> **Crash note:** replacing a `.fnt` with a text-format BMFont file crashes the renderer (`0xC0000005` in `C3DDLL64.dll`) because the binary parser trusts the block headers. Font support needs a binary writer with matching page names and atlas dimensions.
 
 **Config:** `font_config.ini` (+ `_ch`, `_jp`, `_kr` variants) — Face, size, bold, italic, outline, binary `.fnt` path, `y_adj`.
 
@@ -112,7 +99,7 @@
 
 | Layer | Mechanism | Assets Covered |
 |-------|-----------|----------------|
-| **Layer 1 (VFS — Always Safe)** | GRML launcher built-in VFS reads `grml_vfs.ini` → mounts `media_overrides/GRMLUIOverhaul/media_soviet/...` → overrides `CreateFile*` for `media_soviet\...` | All textures (`.dds`, `.png`), INI configs (`gui/default.ini`, `controlimages/config_images.ini`, `fontsbitmap/font_config.ini`, `font_config_ch.ini`, etc.), font atlases (`.fnt`, `.png`) |
+| **Layer 1 (VFS — Always Safe)** | GRML launcher built-in VFS reads `grml_vfs.ini` → mounts `media_overrides/GRMLUIOverhaul/media_soviet/...` → overrides `CreateFile*` for `media_soviet\...` | Widget textures (`.dds`); menu PNGs, control hint PNGs and fonts are possible but currently deferred |
 | **Layer 2 (Runtime Hooks — Optional)** | Pattern-scan + MinHook via GRML `GrmlHookApi` / `GrmlWrsrApi` for hardcoded colors/tints in game code | *Only if audit finds hardcoded UI colors not controllable via texture/INI* (e.g., panel fill colors drawn via DirectX primitives, selection highlight colors, default text colors in non-texture UI) |
 
 **Current Assessment:** Game UI appears **entirely texture/INI-driven** for widgets. No evidence yet of hardcoded panel fills or text colors requiring Layer 2. Proceed with Layer 1 only; add Layer 2 only if runtime testing reveals gaps.
@@ -124,7 +111,6 @@
 ```
 GRMLUIOverhaul/
 ├── GRMLUIOverhaul.grml.json          # Manifest (declares VFS override pack)
-├── GRMLUIOverhaul.rml.json           # RML fallback
 ├── VERSION                           # "1.0"
 ├── game_versions.json                # Workshop IDs + game versions
 ├── README.md                         # Documentation
@@ -132,78 +118,21 @@ GRMLUIOverhaul/
 ├── steamcmd/
 │   ├── preview.json                  # Preview spec
 │   ├── workshop_sections.json        # Workshop description
-│   ├── workshopconfig.ini            # SteamCMD config
-│   └── previewimage.png              # 700×700 generated preview
-└── media_overrides/                  # GRML VFS source (gitignored, generated)
+│   └── workshopconfig.ini            # SteamCMD config
+├── tools/
+│   ├── build_skin.py                 # Procedural generator
+│   ├── dds_writer.py                 # Pure-Python BC1/BC3 DDS encoder
+│   ├── validate_pack.py              # Name/size/format validation
+│   └── deploy_test.ps1               # Local test deploy
+└── media_overrides/                  # GRML VFS source (generated)
     └── GRMLUIOverhaul/
         └── media_soviet/
-            ├── gui/
-            │   └── default/
-            │       ├── button.dds
-            │       ├── checkbox_off.dds
-            │       ├── checkbox_on.dds
-            │       ├── comboarrow.dds
-            │       ├── combocontrol.dds
-            │       ├── combodrop.dds
-            │       ├── combopoint.dds
-            │       ├── comboslider.dds
-            │       ├── radiobutton_off.dds
-            │       ├── radiobutton_on.dds
-            │       ├── slider.dds
-            │       ├── sliderpoint.dds
-            │       ├── textbox.dds
-            │       ├── white.dds
-            │       └── default.ini
-            ├── menu/
-            │   ├── background.png
-            │   ├── background2.png
-            │   ├── background3.png
-            │   ├── bottommenu_area.png
-            │   ├── devlogo.png
-            │   ├── hint_window.png
-            │   ├── loading_star.png
-            │   ├── loading_star_demo.png
-            │   ├── loading_wheel.png
-            │   ├── logo.png
-            │   ├── logo_demo.png
-            │   ├── photo_window.png
-            │   ├── publogo.png
-            │   ├── strip.png
-            │   ├── strip_wide.png
-            │   └── photos/
-            ├── controlimages/
-            │   ├── config_images.ini
-            │   ├── keyboard_small.png
-            │   ├── keyboard_big.png
-            │   ├── keyboard_up.png
-            │   ├── keyboard_down.png
-            │   ├── keyboard_left.png
-            │   ├── keyboard_right.png
-            │   ├── keyboard_awsd.png
-            │   ├── keyboard_arrowkeys.png
-            │   ├── mouse_button.png
-            │   ├── mouse_button_lmb.png
-            │   ├── mouse_button_rmb.png
-            │   ├── mouse_button_mmb.png
-            │   ├── mouse_button_scroll.png
-            │   ├── mouse_left.png
-            │   ├── mouse_right.png
-            │   ├── mouse_up.png
-            │   ├── mouse_down.png
-            │   ├── mouse_middle.png
-            │   └── xinput_*.png / joystick_*.png
-            └── fontsbitmap/
-                ├── data/
-                │   ├── arial.fnt / arial_0.png
-                │   ├── square.fnt / square_0.png
-                │   ├── buran.fnt / buran_0.png
-                │   ├── sans.fnt / sans_0.png
-                │   └── courier.fnt / courier_0.png
-                ├── font_config.ini
-                ├── font_config_ch.ini
-                ├── font_config_jp.ini
-                └── font_config_kr.ini
+            └── gui/
+                └── default/            # 14 DDS widgets (see table above)
 ```
+
+Deferred categories (`menu/`, `controlimages/`, `fontsbitmap/`) are defined in
+`docs/skin_manifest.json` with `"enabled": false` and produce no output.
 
 ---
 
@@ -219,12 +148,14 @@ GRMLUIOverhaul/
    - `dist/preview_sheet.png` (contact sheet: every widget in all states)
 
 3. **Key Operations:**
-   - DDS: Use `texconv.exe` (DirectXTex) for BC1/BC3 compression, mipmaps where needed
+   - DDS: pure-Python BC1/BC3 encoder (`tools/dds_writer.py`), no texconv/DirectXTex dependency
    - PNG: Pillow (PIL) for lossless regeneration, sRGB
-   - Font atlases: `bmfont` tool or custom rasterizer (freetype-py) → `.fnt` + `.png`
+   - Font atlases: not implemented — needs a binary BMFont writer and `.dds` page atlases
    - INI: Template substitution (texture paths, colors in ARGB hex)
 
 4. **Presets:** `grml_dark` (default), `grml_high_contrast` (WCAG AA), `grml_sepia` (optional)
+
+5. **Source-driven sizing:** every generator reads its asset's pixel size from the vanilla file and skips the item when the source is missing. Categories are toggled with `"enabled": true|false` in `skin_manifest.json`.
 
 ---
 
@@ -233,9 +164,9 @@ GRMLUIOverhaul/
 | Category | Elements to Verify |
 |----------|-------------------|
 | **Widgets** | Button (normal/hover/active/disabled), Checkbox (on/off), Radio, Slider (track+grab), Textbox, Combobox (closed/open/dropdown) |
-| **Menu** | Backgrounds, logo, loading spinner, hint window, photo frame, strips |
-| **Control Hints** | Keyboard keys (all sizes), mouse buttons, gamepad (XInput), joystick |
-| **Fonts** | All 5 faces at configured sizes, gold accent glyphs if any |
+| **Menu** | ⏸ Deferred — stays vanilla in 1.0.0 |
+| **Control Hints** | ⏸ Deferred — stays vanilla in 1.0.0 |
+| **Fonts** | ⏸ Deferred — stays vanilla in 1.0.0 |
 | **States** | Focus rings (gold), disabled opacity, hover transitions |
 | **Resolutions** | 1080p, 1440p, 4K (DPI scaling) |
 
@@ -243,8 +174,8 @@ GRMLUIOverhaul/
 
 ## Notes & Open Questions
 
-1. **DDS Format Verification:** Need to inspect `button.dds` etc. with `texconv -info` to confirm BC1 vs BC3, mipmap count, dimensions.
-2. **UV Atlas Layout:** `button.dds` (256×128) likely 9-slice (3×3 grid). Must preserve exact slice coordinates.
-3. **Font Atlas Regeneration:** `.fnt` files are text (BMFont format). Can parse and re-render glyphs with GRML palette.
-4. **Localized Font Configs:** `font_config_ch/jp/kr.ini` may need separate glyph sets — verify if mod should override or leave as-is.
-5. **GRML VFS Registration:** Mod's `.grml.json` must declare the override pack so launcher mounts it automatically.
+1. **DDS Format Verification:** Done — all widgets are DXT5 except `white.dds` (DXT1); none have mipmaps. The generator writes byte-identical DDS headers to the vanilla files.
+2. **UV Atlas Layout:** `button.dds` (256×128) is sampled as a 9-slice grid; the generated frame is drawn once over the whole texture to avoid seams.
+3. **Font Atlas Regeneration:** `.fnt` files are **binary** BMFont (not text) and reference `_0..N.dds` pages. A text `.fnt` crashes the game; deferred until a binary writer exists.
+4. **Localized Font Configs:** `font_config_ch/jp/kr.ini` must stay vanilla until the font pipeline exists.
+5. **GRML VFS Registration:** The pack is indexed from `<GameDir>\media_overrides\<PackName>\media_soviet`; `local:GRMLUIOverhaul` must be enabled in `grml_vfs.ini`.
