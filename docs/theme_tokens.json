@@ -1,0 +1,149 @@
+{
+  "version": 1,
+  "name": "GRML Dark Gold",
+  "description": "Design tokens extracted from Glorious Republic Mod Loader (launcher CSS + in-game F9 overlay ImGui theme)",
+  "palette": {
+    "bg_primary": { "hex": "#131518", "rgba": [0.075, 0.082, 0.094, 0.98] },
+    "panel_base": { "hex": "#191c21", "rgba": [0.098, 0.110, 0.129, 1.0] },
+    "panel_alt": { "hex": "#21252c", "rgba": [0.129, 0.145, 0.173, 1.0] },
+    "panel_elevated": { "hex": "#262b33", "rgba": [0.149, 0.169, 0.200, 1.0] },
+    "border_subtle": { "hex": "#2a2e35", "rgba": [0.165, 0.180, 0.208, 1.0] },
+    "border_strong": { "hex": "#3a404a", "rgba": [0.227, 0.251, 0.290, 1.0] },
+    "text_primary": { "hex": "#ece7dc", "rgba": [0.925, 0.906, 0.863, 1.0] },
+    "text_muted": { "hex": "#9aa0aa", "rgba": [0.604, 0.627, 0.667, 1.0] },
+    "accent_gold": { "hex": "#d4a853", "rgba": [0.831, 0.659, 0.325, 1.0] },
+    "accent_gold_bright": { "hex": "#e8c476", "rgba": [0.910, 0.769, 0.463, 1.0] },
+    "semantic_green": { "hex": "#69b864", "rgba": [0.412, 0.722, 0.392, 1.0] },
+    "semantic_warn": { "hex": "#e5a93c", "rgba": [0.898, 0.663, 0.235, 1.0] },
+    "semantic_danger": { "hex": "#e2584d", "rgba": [0.886, 0.345, 0.302, 1.0] },
+    "semantic_crimson": { "hex": "#b3392b", "rgba": [0.702, 0.224, 0.169, 1.0] },
+    "frame_bg": { "hex": "#0f1114", "rgba": [0.059, 0.067, 0.078, 1.0] },
+    "scrollbar_track": { "hex": "#101215", "rgba": [0.063, 0.071, 0.082, 1.0] },
+    "scrollbar_grab_idle": { "hex": "#2e333b", "rgba": [0.180, 0.200, 0.231, 1.0] },
+    "scrollbar_grab_hover": { "hex": "#434a56", "rgba": [0.263, 0.290, 0.337, 1.0] },
+    "scrollbar_grab_active": { "hex": "#d4a853", "rgba": [0.831, 0.659, 0.325, 0.85] },
+    "toggle_track_off": { "hex": "#22242a", "rgba": [0.133, 0.141, 0.165, 1.0] },
+    "toggle_track_off_border": { "hex": "#3a404a", "rgba": [0.227, 0.251, 0.290, 1.0] },
+    "toggle_knob_off": { "hex": "#8e96a3", "rgba": [0.557, 0.588, 0.639, 1.0] },
+    "toggle_track_on": { "hex": "#d4a853", "rgba": [0.831, 0.659, 0.325, 0.25] },
+    "toggle_track_on_border": { "hex": "#d4a853", "rgba": [0.831, 0.659, 0.325, 1.0] },
+    "toggle_knob_on": { "hex": "#e8c476", "rgba": [0.910, 0.769, 0.463, 1.0] },
+    "button_primary_grad_start": { "hex": "#deb45f", "rgba": [0.871, 0.706, 0.373, 1.0] },
+    "button_primary_grad_end": { "hex": "#c4953d", "rgba": [0.769, 0.584, 0.239, 1.0] },
+    "button_primary_hover_start": { "hex": "#ecc575", "rgba": [0.925, 0.773, 0.459, 1.0] },
+    "button_primary_hover_end": { "hex": "#d4a853", "rgba": [0.831, 0.659, 0.325, 1.0] },
+    "button_primary_text": { "hex": "#161410", "rgba": [0.086, 0.078, 0.063, 1.0] },
+    "danger_bg": { "hex": "#331919", "rgba": [0.200, 0.098, 0.098, 1.0] },
+    "danger_text": { "hex": "#f7b8b3", "rgba": [0.969, 0.722, 0.702, 1.0] },
+    "danger_border": { "hex": "#7a302b", "rgba": [0.478, 0.188, 0.169, 1.0] },
+    "pill_crimson_bg": { "hex": "#5f201c", "rgba": [0.373, 0.125, 0.110, 1.0] },
+    "pill_crimson_text": { "hex": "#f26157", "rgba": [0.949, 0.380, 0.341, 1.0] },
+    "pill_gold_bg": { "hex": "#282018", "rgba": [0.157, 0.125, 0.094, 1.0] },
+    "pill_gold_text": { "hex": "#e8c476", "rgba": [0.910, 0.769, 0.463, 1.0] },
+    "pill_green_bg": { "hex": "#1a3d1a", "rgba": [0.102, 0.239, 0.102, 1.0] },
+    "pill_green_text": { "hex": "#9de093", "rgba": [0.616, 0.878, 0.576, 1.0] },
+    "topbar_grad_start": { "hex": "#1b1e24", "rgba": [0.106, 0.118, 0.141, 1.0] },
+    "topbar_grad_end": { "hex": "#15171b", "rgba": [0.082, 0.090, 0.106, 1.0] }
+  },
+  "typography": {
+    "families": {
+      "ui": ["Segoe UI", "system-ui", "-apple-system", "sans-serif"],
+      "mono": ["Cascadia Code", "Consolas", "monospace"]
+    },
+    "sizes": {
+      "title_launcher_px": 14,
+      "title_overlay_pt": 15.5,
+      "body_launcher_px": 13,
+      "body_overlay_pt": 15.5,
+      "muted_launcher_px": 11,
+      "muted_overlay_px": 11,
+      "mono_launcher_px": 10.5,
+      "mono_overlay_pt": 13.5,
+      "badge_px": 9.5,
+      "tab_launcher_px": 13,
+      "tab_overlay_pt": 9.5
+    },
+    "weights": {
+      "regular": 400,
+      "medium": 500,
+      "semibold": 600,
+      "bold": 700
+    },
+    "line_heights": {
+      "tight": 1.2,
+      "normal": 1.45,
+      "relaxed": 1.5
+    },
+    "colors": {
+      "title": "accent_gold_bright",
+      "body": "text_primary",
+      "muted": "text_muted",
+      "mono": "text_primary",
+      "mono_bold": "accent_gold_bright",
+      "badge": "accent_gold_bright",
+      "badge_success": "semantic_green",
+      "badge_danger": "semantic_danger"
+    }
+  },
+  "spacing": {
+    "window_padding": [14, 12],
+    "frame_padding": [9, 5],
+    "item_spacing": [8, 7],
+    "scrollbar_size": 9
+  },
+  "rounding": {
+    "window": 6,
+    "child": 6,
+    "frame": 4,
+    "popup": 4,
+    "tab": 4,
+    "scrollbar": 4,
+    "grab": 4
+  },
+  "borders": {
+    "window": 1,
+    "child": 1,
+    "frame": 1,
+    "tab_overline": 2,
+    "nav_active_bar": 3
+  },
+  "button_states": {
+    "default": { "bg": "panel_alt", "text": "text_primary", "border": "border_strong" },
+    "hover": { "bg": "panel_elevated", "text": "accent_gold_bright", "border": "accent_gold" },
+    "active": { "bg": "accent_gold@0.45", "text": "button_primary_text", "border": "accent_gold" },
+    "disabled": { "bg": "panel_alt@0.4", "text": "text_muted@0.4", "border": "border_subtle" },
+    "primary": { "bg": "gradient(button_primary_grad_start, button_primary_grad_end)", "text": "button_primary_text", "border": "accent_gold_bright" },
+    "primary_hover": { "bg": "gradient(button_primary_hover_start, button_primary_hover_end)", "text": "button_primary_text", "border": "accent_gold_bright" },
+    "danger": { "bg": "danger_bg", "text": "danger_text", "border": "danger_border" }
+  },
+  "toggle_switch": {
+    "track_width": 36,
+    "track_height": 19,
+    "knob_diameter": 13,
+    "animation_ms": 150,
+    "off": { "track": "toggle_track_off", "track_border": "toggle_track_off_border", "knob": "toggle_knob_off" },
+    "on": { "track": "toggle_track_on", "track_border": "toggle_track_on_border", "knob": "toggle_knob_on" },
+    "hover_overlay": { "track_off": "toggle_track_off_border", "track_on": "accent_gold_bright" }
+  },
+  "motifs": {
+    "gold_left_bar": { "width": 3, "color": "accent_gold" },
+    "gold_overline": { "height": 2, "color": "accent_gold" },
+    "pill_border_radius": 10,
+    "panel_card_radius": 6,
+    "window_controls": { "size": 24, "gap": 4 }
+  },
+  "transparency": {
+    "window_bg_alpha": 0.98,
+    "child_bg_alpha": 1.0,
+    "popup_alpha": 0.98,
+    "disabled_overlay": "handled_by_imgui_begin_disabled"
+  },
+  "deviations_launcher_to_overlay": {
+    "font_rendering": "web_cleartype_vs_imgui_freetype_2x_oversample",
+    "font_size_mapping": "13px_css ≈ 15.5pt_imgui",
+    "scrollbar": "css_custom_vs_imgui_native_styled",
+    "toggle_switch": "css_switch_vs_imgui_drawlist_pill_replicate_exact",
+    "window_controls": "native_os_vs_custom_drawn_keep_custom",
+    "tooltip_delay_ms": 300
+  }
+}
