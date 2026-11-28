@@ -28,10 +28,10 @@ except ImportError as e:
 # ──────────────────────────────────────────────────────────────────────────────
 
 SCRIPT_DIR = Path(__file__).parent
-REPO_ROOT = SCRIPT_DIR.parent.parent  # WorkersAndResources-Modding/
-THEME_TOKENS = REPO_ROOT / "theme" / "theme_tokens.json"
-SKIN_MANIFEST = REPO_ROOT / "theme" / "skin_manifest.json"
-TEMPLATE_DIR = REPO_ROOT / "theme" / "skin"
+REPO_ROOT = SCRIPT_DIR.parent.parent.parent  # WorkersAndResources-Modding/
+THEME_TOKENS = REPO_ROOT / "mods" / "GRMLUIOverhaul" / "docs" / "theme_tokens.json"
+SKIN_MANIFEST = REPO_ROOT / "mods" / "GRMLUIOverhaul" / "docs" / "skin_manifest.json"
+TEMPLATE_DIR = REPO_ROOT / "mods" / "GRMLUIOverhaul" / "docs" / "skin"
 OUTPUT_ROOT = REPO_ROOT / "mods" / "GRMLUIOverhaul" / "media_overrides" / "GRMLUIOverhaul" / "media_soviet"
 DIST_DIR = REPO_ROOT / "mods" / "GRMLUIOverhaul" / "dist"
 PREVIEW_SHEET = DIST_DIR / "preview_sheet.png"
