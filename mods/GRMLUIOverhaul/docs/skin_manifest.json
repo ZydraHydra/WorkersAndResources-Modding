@@ -21,9 +21,9 @@
           "generator": "nine_slice_button",
           "params": {
             "slice_grid": [3, 3],
-            "states": ["normal", "hover", "active", "disabled"],
+            "states": ["default", "hover", "active", "disabled"],
             "colors": {
-              "normal": { "bg": "panel_alt", "border": "border_strong", "text": "text_primary" },
+              "default": { "bg": "panel_alt", "border": "border_strong", "text": "text_primary" },
               "hover": { "bg": "panel_elevated", "border": "accent_gold", "text": "accent_gold_bright" },
               "active": { "bg": "accent_gold@0.45", "border": "accent_gold", "text": "button_primary_text" },
               "disabled": { "bg": "panel_alt@0.4", "border": "border_subtle", "text": "text_muted@0.4" }
@@ -219,92 +219,8 @@
       "category": "controlimages",
       "source_dir": "controlimages",
       "output_dir": "controlimages",
-      "items": [
-        { "name": "keyboard_small", "source": "keyboard_small.png", "format": "PNG", "generator": "key_hint", "params": { "template": "key_small", "bg": "panel_alt", "border": "border_strong", "text_color": "text_primary", "radius": 4, "key_label_color": "accent_gold_bright" } },
-        { "name": "keyboard_big", "source": "keyboard_big.png", "format": "PNG", "generator": "key_hint", "params": { "template": "key_big", "bg": "panel_alt", "border": "border_strong", "text_color": "text_primary", "radius": 4, "key_label_color": "accent_gold_bright" } },
-        { "name": "keyboard_up", "source": "keyboard_up.png", "format": "PNG", "generator": "key_hint", "params": { "template": "arrow_up", "bg": "panel_alt", "border": "border_strong", "arrow_color": "accent_gold_bright", "radius": 4 } },
-        { "name": "keyboard_down", "source": "keyboard_down.png", "format": "PNG", "generator": "key_hint", "params": { "template": "arrow_down", "bg": "panel_alt", "border": "border_strong", "arrow_color": "accent_gold_bright", "radius": 4 } },
-        { "name": "keyboard_left", "source": "keyboard_left.png", "format": "PNG", "generator": "key_hint", "params": { "template": "arrow_left", "bg": "panel_alt", "border": "border_strong", "arrow_color": "accent_gold_bright", "radius": 4 } },
-        { "name": "keyboard_right", "source": "keyboard_right.png", "format": "PNG", "generator": "key_hint", "params": { "template": "arrow_right", "bg": "panel_alt", "border": "border_strong", "arrow_color": "accent_gold_bright", "radius": 4 } },
-        { "name": "keyboard_awsd", "source": "keyboard_awsd.png", "format": "PNG", "generator": "key_hint", "params": { "template": "wasd_cluster", "bg": "panel_alt", "border": "border_strong", "text_color": "text_primary", "radius": 4, "highlight_color": "accent_gold" } },
-        { "name": "keyboard_arrowkeys", "source": "keyboard_arrowkeys.png", "format": "PNG", "generator": "key_hint", "params": { "template": "arrow_cluster", "bg": "panel_alt", "border": "border_strong", "arrow_color": "accent_gold_bright", "radius": 4 } },
-        { "name": "mouse_button", "source": "mouse_button.png", "format": "PNG", "generator": "mouse_hint", "params": { "template": "mouse_generic", "bg": "panel_alt", "border": "border_strong", "button_color": "accent_gold", "radius": 4 } },
-        { "name": "mouse_button_lmb", "source": "mouse_button_lmb.png", "format": "PNG", "generator": "mouse_hint", "params": { "template": "mouse_lmb", "bg": "panel_alt", "border": "border_strong", "button_color": "accent_gold", "radius": 4 } },
-        { "name": "mouse_button_rmb", "source": "mouse_button_rmb.png", "format": "PNG", "generator": "mouse_hint", "params": { "template": "mouse_rmb", "bg": "panel_alt", "border": "border_strong", "button_color": "semantic_danger", "radius": 4 } },
-        { "name": "mouse_button_mmb", "source": "mouse_button_mmb.png", "format": "PNG", "generator": "mouse_hint", "params": { "template": "mouse_mmb", "bg": "panel_alt", "border": "border_strong", "button_color": "accent_gold", "radius": 4 } },
-        { "name": "mouse_button_scroll", "source": "mouse_button_scroll.png", "format": "PNG", "generator": "mouse_hint", "params": { "template": "mouse_scroll", "bg": "panel_alt", "border": "border_strong", "wheel_color": "accent_gold_bright", "radius": 4 } },
-        { "name": "mouse_left", "source": "mouse_left.png", "format": "PNG", "generator": "mouse_gesture", "params": { "direction": "left", "bg": "transparent", "arrow_color": "accent_gold_bright" } },
-        { "name": "mouse_right", "source": "mouse_right.png", "format": "PNG", "generator": "mouse_gesture", "params": { "direction": "right", "bg": "transparent", "arrow_color": "accent_gold_bright" } },
-        { "name": "mouse_up", "source": "mouse_up.png", "format": "PNG", "generator": "mouse_gesture", "params": { "direction": "up", "bg": "transparent", "arrow_color": "accent_gold_bright" } },
-        { "name": "mouse_down", "source": "mouse_down.png", "format": "PNG", "generator": "mouse_gesture", "params": { "direction": "down", "bg": "transparent", "arrow_color": "accent_gold_bright" } },
-        { "name": "mouse_middle", "source": "mouse_middle.png", "format": "PNG", "generator": "mouse_gesture", "params": { "direction": "middle", "bg": "transparent", "click_color": "accent_gold" } },
-        {
-          "name": "xinput_set",
-          "source": "xinput_*.png",
-          "format": "PNG",
-          "generator": "gamepad_button_set",
-          "params": {
-            "face_buttons": { "A": "semantic_green", "B": "semantic_danger", "X": "accent_gold", "Y": "semantic_warn" },
-            "dpad": "accent_gold_bright",
-            "shoulders": "text_primary",
-            "triggers": "accent_gold",
-            "sticks": "text_muted",
-            "start_back": "text_muted",
-            "bg": "panel_alt",
-            "border": "border_strong",
-            "radius": 4
-          }
-        },
-        {
-          "name": "joystick_set",
-          "source": "joystick_*.png",
-          "format": "PNG",
-          "generator": "joystick_axis_set",
-          "params": {
-            "pov": "accent_gold_bright",
-            "buttons": "text_primary",
-            "sliders": "text_muted",
-            "rotz": "accent_gold",
-            "bg": "panel_alt",
-            "border": "border_strong",
-            "radius": 4
-          }
-        },
-        {
-          "name": "config_images_ini",
-          "source": "config_images.ini",
-          "format": "INI",
-          "generator": "ini_template",
-          "params": {
-            "template": "skin/controlimages_config.ini.tpl",
-            "substitutions": {
-              "TEXT_COLOR_DEFAULT": "0xFF000000",
-              "TEXT_COLOR_LIGHT": "0xFFFFFFFF",
-              "TEXT_OFFSET_X_SMALL": -20,
-              "TEXT_OFFSET_Y_SMALL": -26,
-              "TEXT_OFFSET_X_BIG": -45,
-              "TEXT_OFFSET_Y_BIG": -20,
-              "KEY_HINT_BG": "0xFF21252C",
-              "KEY_HINT_BORDER": "0xFF3A404A",
-              "KEY_HINT_TEXT": "0xFFECE7DC",
-              "KEY_HINT_LABEL": "0xFFE8C476",
-              "ARROW_COLOR": "0xFFE8C476",
-              "MOUSE_BTN_LMB": "0xFFD4A853",
-              "MOUSE_BTN_RMB": "0xFFE2584D",
-              "MOUSE_BTN_MMB": "0xFFD4A853",
-              "MOUSE_BTN_SCROLL": "0xFFE8C476",
-              "GAMEPAD_A": "0xFF69B864",
-              "GAMEPAD_B": "0xFFE2584D",
-              "GAMEPAD_X": "0xFFD4A853",
-              "GAMEPAD_Y": "0xFFE5A93C",
-              "GAMEPAD_DPAD": "0xFFE8C476",
-              "GAMEPAD_SHOULDER": "0xFFECE7DC",
-              "GAMEPAD_TRIGGER": "0xFFD4A853",
-              "JOYSTICK_POV": "0xFFE8C476"
-            }
-          }
-        }
-      ]
+      "enabled": false,
+      "items": []
     },
     {
       "category": "fonts",
