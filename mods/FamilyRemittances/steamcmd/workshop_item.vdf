@@ -1,0 +1,59 @@
+"workshopitem"
+{
+    "appid"           "784150"
+    "publishedfileid" "{PUBLISHED_FILE_ID}"
+    "contentfolder"   "{CONTENT_DIR}"
+    "previewfile"     "{PREVIEW_FILE}"
+    "visibility"      "{VISIBILITY}"
+    "title"           "{WORKSHOP_TITLE}"
+    "description"     "[h1]Comrade, Western Family Parcels Are Crossing the Border![/h1][b]Westpaket[/b] ([i]FamilyRemittances[/i]) models the Cold War GDR dynamic of Western family parcels and [i]Intershop[/i] hard-currency ([i]Valuta[/i]) skim for [b]Glorious Republic Mod Loader (GRML)[/b].
+
+{EDITION_HEADER}
+Source code & releases: [url=https://github.com/ZydraHydra/WorkersAndResources-Modding]ZydraHydra GitHub[/url]
+
+[b]Alpha Field Dispatch:[/b] Treat this mod as an early [b]Alpha[/b] release. It has been verified on WRSR `1.2.0.8` and `1.2.0.9` and needs broader field testing on large late-game republics. Back up your saves first and report any issues on GitHub!
+
+[h1]Wait - What is a DLL Mod? (Step-by-Step Setup)[/h1]Ordinary Steam Workshop mods only add buildings or vehicles. Because [b]FamilyRemittances[/b] adds an in-game [b]F9[/b] overlay and hooks into game logic, it needs a [b]Mod Loader[/b] alongside the game. Simply clicking Play in Steam will [b]not[/b] load DLL mods on its own.
+
+Both [b]Glorious Republic Mod Loader (GRML)[/b] and [b]TesmioLoader (v0.4.6+)[/b] automatically find subscribed Steam Workshop DLL mods - [b]no manual file copying required[/b]:
+
+[b]Option A - Glorious Republic Mod Loader (GRML - Recommended):[/b]
+[list=1]
+[*] Subscribe to this mod ([b]FamilyRemittances[/b]) - Workshop ID [i]{PUBLISHED_FILE_ID}[/i].
+[*] Subscribe to [url=https://steamcommunity.com/sharedfiles/filedetails/?id=3846999477]Glorious Republic Mod Loader (GRML)[/url] ([url=https://github.com/ZydraHydra/GloriousRepublicModLoader]GitHub[/url]).
+[*] Open [b]GloriousRepublicModLoader.exe[/b] from:
+[code]<Your Steam Library>\steamapps\workshop\content\784150\3846999477\GloriousRepublicModLoader.exe[/code]
+(Tip: create a Desktop shortcut or add it to Steam as a Non-Steam Game.)
+[*] Tick [b]FamilyRemittances[/b], click [b]Launch[/b], and press [b]F9[/b] in-game! (GRML provides the unified F9 Mod Settings hub, OTA offset updates, and automatic savegame backups.)
+[/list]
+[b]Option B - TesmioLoader (v0.4.6+ - Legacy Alternative):[/b]
+[list=1]
+[*] Subscribe to this mod ([b]FamilyRemittances[/b]) - Workshop ID [i]{PUBLISHED_FILE_ID}[/i].
+[*] Download & extract [url=https://github.com/MaxLegend/TesmioLoader/releases]TesmioLoader (v0.4.6+)[/url] into your WRSR game directory ([url=https://maxlegend.github.io/TesmioLoaderDocs/#/getting-started]Docs[/url]).
+[*] Run [b]tesmiolauncher.exe[/b]. Since v0.4, TesmioLoader automatically scans your Steam Workshop folder and lists subscribed DLL plugins (if your Workshop is in a separate Steam library, set it in the launcher / [i]workshop_path[/i]).
+[*] Tick [b]FamilyRemittances[/b], launch WRSR, and press [b]F9[/b] in-game!
+[/list]
+(Manual/Non-Steam only: this Workshop item's DLL lives at [code]<Your Steam Library>\steamapps\workshop\content\784150\{PUBLISHED_FILE_ID}\plugins\FamilyRemittances.dll[/code] -> copy into [code]<Game Dir>\plugins\[/code] if you aren't using Steam Workshop scanning.)
+
+[h1]Operating Westpaket (In-Game)[/h1][list]
+[*] Press [b]F9[/b] in-game to open [b]GRML Mod Settings[/b] -> [b]Westpaket[/b].
+[*] [b]Mode 0 — Open Intershop:[/b] 100% delivery, 1.25x USD skim, 1.25x loyalty decay.
+[*] [b]Mode 1 — Standard Monitoring (Default):[/b] 100% delivery, 1.0x USD skim, 1.0x loyalty decay.
+[*] [b]Mode 2 — Strict Confiscation:[/b] Seizes 40% of parcels (0 USD, -4% happiness, 0 decay) and routes seized goods to a Customs House.
+[/list]
+
+[h1]Save-Safe Sidecar Persistence[/h1][list]
+[*] Citizen Western-ties state is stored in [i]<save_folder>/westpaket.bin[/i], leaving vanilla [i].sav[/i] files untouched.
+[/list]
+
+[h1]Performance & Safety[/h1][list]
+[*] [b]Zero Per-Tick Overhead:[/b] Monthly rollover executes only when the in-game month changes.
+[*] [b]GRML Offset Resolution:[/b] Uses [i]grml_offsets.ini[/i] named offsets with SEH-guarded reads.
+[/list]
+
+[h1]Companion Mods[/h1][list]
+[*] [b]TradePriceLimits[/b], [b]CustomsSpeedControl[/b], [b]SmartBayAccess[/b], [b]SmartDOBatching[/b], [b]CODispatchControl[/b], [b]TechServiceControl[/b], [b]AdaptiveSimSpeed[/b].
+[/list]{CHANGELOG_SECTION}"
+    "language"        "english"
+    "changenote"      "{CHANGENOTE}"
+}

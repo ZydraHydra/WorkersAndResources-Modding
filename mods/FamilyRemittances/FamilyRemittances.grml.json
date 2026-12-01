@@ -1,0 +1,35 @@
+{
+  "schemaVersion": 1,
+  "id": "familyremittances",
+  "name": "Westpaket",
+  "version": "1.0.0",
+  "author": "ZydraHydra",
+  "description": "Cold War GDR Westpaket & Intershop mechanics: citizens with Western family ties receive monthly consumer-need relief, credit USD hard-currency skim to the Republic treasury, and drift in loyalty under configurable border customs regimes.",
+  "dll": "FamilyRemittances.dll",
+  "loaderApi": {
+    "min": 2,
+    "max": 2
+  },
+  "supportedGameVersions": [
+    "1.2.0.9",
+    "1.2.0.8"
+  ],
+  "requiredSymbols": [],
+  "optionalSymbols": [],
+  "dependencies": [],
+  "conflicts": [],
+  "loadBefore": [],
+  "loadAfter": [],
+  "defaultPriority": 1000,
+  "enabledByDefault": true,
+  "required_offsets": [
+    "in_game_flag",
+    "sim_step",
+    "player_treasury",
+    "person_vector",
+    "game_date_day"
+  ],
+  "optional_offsets": [
+    "buildings_vector"
+  ]
+}

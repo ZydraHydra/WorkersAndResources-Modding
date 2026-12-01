@@ -1,0 +1,17 @@
+{
+  "workshopTitle": "WRSR Tweaks: Westpaket (Family Remittances & Intershop)",
+  "defaultGameVersion": "latest",
+  "gameVersions": [
+    {
+      "id": "latest",
+      "label": "Unified (WRSR 1.2.0.9 & 1.2.0.8)",
+      "isPrimary": true,
+      "supportedGameVersions": [
+        "1.2.0.9",
+        "1.2.0.8"
+      ],
+      "publishWorkshop": true,
+      "publishedFileId": ""
+    }
+  ]
+}
