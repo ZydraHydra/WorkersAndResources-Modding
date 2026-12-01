@@ -56,7 +56,7 @@ __pycache__/
 Thumbs.db
 desktop.ini
 .DS_Store
-/mods/GRMLUIOverhaul
+
+# Generated GRMLUIOverhaul media overrides & archive
 mods/GRMLUIOverhaul.zip
-/mods/GRMLUIOverhaul
-/mods/GRMLUIOverhaul
+/mods/GRMLUIOverhaul/media_overrides/GRMLUIOverhaul/
