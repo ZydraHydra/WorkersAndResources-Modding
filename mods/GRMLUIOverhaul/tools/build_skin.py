@@ -1782,6 +1782,31 @@ def main():
                         all_generated[f"{cat_name}/{item['name']}.fnt"] = None
                     elif isinstance(img, Image.Image):
                         src_ext = Path(item.get("source", name)).suffix.lower()
+                        # Match source color mode (RGB vs RGBA) for PNG compatibility
+                        target_mode = "RGBA"
+                        src_path = source_root / category["source_dir"] / item.get("source", name)
+                        if src_path.exists() and src_path.suffix.lower() == ".png":
+                            try:
+                                with Image.open(src_path) as src_img:
+                                    if src_img.mode in ("RGB", "RGBA", "L", "LA"):
+                                        target_mode = src_img.mode
+                            except Exception:
+                                pass
+                        
+                        print(f"    [DBG] {name}: src_mode={target_mode}, gen_mode={img.mode}, src_ext={src_ext}")
+                        
+                        if img.mode != target_mode:
+                            if target_mode == "RGB" and img.mode == "RGBA":
+                                # Composite onto dark background to preserve appearance
+                                bg = Image.new("RGB", img.size, (19, 21, 24))  # bg_primary
+                                bg.paste(img, mask=img.split()[-1] if img.mode == "RGBA" else None)
+                                img = bg
+                            elif target_mode == "RGBA" and img.mode == "RGB":
+                                img = img.convert("RGBA")
+                            else:
+                                img = img.convert(target_mode)
+                            print(f"    [DBG] Converted to {img.mode}")
+                        
                         if src_ext == ".dds":
                             dds_path = out_dir / f"{out_name}.dds"
                             compression = item.get("compression", "BC3")
@@ -1794,7 +1819,11 @@ def main():
                                 all_generated[f"{cat_name}/{out_name}.png"] = img
                         else:
                             png_path = out_dir / f"{out_name}.png"
+                            print(f"    [DBG] Saving {out_name}.png with mode {img.mode}, img id={id(img)}")
                             img.save(png_path, "PNG")
+                            # Verify saved file
+                            with Image.open(png_path) as check:
+                                print(f"    [DBG] Verified saved file mode: {check.mode}")
                             all_generated[f"{cat_name}/{out_name}.png"] = img
                     else:
                         print(f"    [WARN] Skipped non-image result: {out_name}")
