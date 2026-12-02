@@ -1,0 +1,30 @@
+tabTitle: LPG-Mechanisierung
+iniFile: LPGMechanisierung.ini
+mainMenuAvailable: true
+controls:
+  - type: header
+    label: General
+  - type: bool
+    section: settings
+    key: enabled
+    label: Enable LPG-Mechanisierung
+    default: true
+    tooltip: Automatically disable manual worker slots on all fields (including modded fields).
+  - type: bool
+    section: settings
+    key: scan_on_save_load
+    label: Scan Immediately on Save Load
+    default: true
+    tooltip: Trigger a field scan as soon as a save game finishes loading.
+  - type: header
+    label: Scan Schedule
+  - type: int
+    section: settings
+    key: scan_interval_sec
+    label: Scan Interval (seconds)
+    min: 1
+    max: 120
+    step: 1
+    format: "%d s"
+    default: 10
+    tooltip: How often to scan for newly built or modified fields. Higher values save CPU cycles.

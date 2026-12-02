@@ -1,0 +1,44 @@
+{
+  "gameVersionBadge": "WRSR 1.2.0.9",
+  "hotkeyBadge": "PRESS F9 IN-GAME",
+  "title": "LPG-MECHANISIERUNG",
+  "subtitle": "Enforce mechanized tractor farming — auto-disable worker slots on all fields",
+  "pills": [
+    "GRML v2+",
+    "ALL MODDED FIELDS",
+    "LOW-CPU SCAN"
+  ],
+  "windowTitle": "WRSR Tweaks [F9]",
+  "tabs": [
+    {
+      "label": "LPG-Mechanisierung",
+      "active": true
+    },
+    {
+      "label": "Westpaket",
+      "active": false
+    },
+    {
+      "label": "Tech Services",
+      "active": false
+    }
+  ],
+  "hookStatus": "Active — LPG-Mechanisierung field scanner armed",
+  "windowDesc": "Periodically scan all fields by type and set manual worker slots to 0.",
+  "sliders": [
+    {
+      "label": "Scan Interval (s)",
+      "valueText": "10 s",
+      "fraction": 0.08
+    }
+  ],
+  "footerCounter": "Save-safe | Low-CPU throttled scan | LPGMechanisierung.ini",
+  "tagline": "No more citizens walking miles to weed fields by hand",
+  "footer": "Vanilla & Modded Fields | Save-safe | LPGMechanisierung.ini",
+  "tags": [
+    "Mechanized Farms",
+    "All Field Types",
+    "Zero Worker Waste"
+  ],
+  "artwork": "artwork.png"
+}

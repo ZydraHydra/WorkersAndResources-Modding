@@ -9,7 +9,7 @@
                       "mod":  "AdaptiveSimSpeed",
                       "workshopTitle":  "WRSR Tweaks: Adaptive Sim Speed (Smooth Fast-Forward)",
                       "publishedFileId":  "3846322975",
-                      "version":  "1.1.14",
+                      "version":  "1.1.15",
                       "workshopUrl":  "https://steamcommunity.com/sharedfiles/filedetails/?id=3846322975",
                       "summary":  "Native x64 C++20 plugin for **Workers \u0026 Resources: Soviet Republic** (`SOVIET64.exe`) that turns Fast Forward (`\u003e\u003e`) into a hardware-adaptive fast-forward (up to `15.0x`) via the shared **`F9`** multi-mod overlay (`WRSR Tweaks [F9]`), scaling simulation speed dynamically to your available CPU/GPU headroom without tanking FPS in late-game cities."
                   },
@@ -44,6 +44,14 @@
                       "version":  "1.0.19",
                       "workshopUrl":  "",
                       "summary":  "Reskins the in-game UI widgets of **Workers \u0026 Resources: Soviet Republic** (`SOVIET64.exe`) with the **Glorious Republic Mod Loader\u0027s dark-gold industrial aesthetic** — the same palette used by the GRML launcher and F9 overlay."
+                  },
+                  {
+                      "mod":  "LPGMechanisierung",
+                      "workshopTitle":  "WRSR Tweaks: LPG-Mechanisierung (Zero Field Workers)",
+                      "publishedFileId":  "0",
+                      "version":  "1.0.8",
+                      "workshopUrl":  "",
+                      "summary":  "A native x64 C++20 plugin for **Workers \u0026 Resources: Soviet Republic** (`SOVIET64.exe`) that enforces full agricultural mechanization across your republic by periodically scanning all fields—including Steam Workshop and modded fields—and setting their manual worker slots to `0`."
                   },
                   {
                       "mod":  "MediaRedirector",
