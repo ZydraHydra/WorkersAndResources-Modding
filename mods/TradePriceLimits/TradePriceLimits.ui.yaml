@@ -1,0 +1,12 @@
+tabTitle: Trade Limits
+iniFile: TradePriceLimits.ini
+mainMenuAvailable: true
+controls:
+  - type: header
+    label: Overlay Controls
+  - type: string
+    section: settings
+    key: toggle_key
+    label: Overlay Toggle Hotkey
+    default: F8
+    tooltip: Hotkey to toggle the TradePriceLimits overlay (e.g. F1..F12, INSERT, HOME, or hex VK like 0x77).

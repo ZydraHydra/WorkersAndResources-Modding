@@ -1,0 +1,32 @@
+tabTitle: Customs Speed
+iniFile: CustomsSpeedControl.ini
+mainMenuAvailable: true
+controls:
+  - type: header
+    label: Border Customs Transfer Multipliers
+  - type: float
+    section: settings
+    key: load_multiplier
+    label: Load Speed Multiplier
+    min: 0.25
+    max: 100.0
+    step: 0.25
+    format: "%.2fx"
+    default: 2.0
+    tooltip: Cargo loading speed multiplier at Customs Houses ($TYPE_CUSTOMHOUSE) only.
+  - type: float
+    section: settings
+    key: unload_multiplier
+    label: Unload Speed Multiplier
+    min: 0.25
+    max: 100.0
+    step: 0.25
+    format: "%.2fx"
+    default: 2.0
+    tooltip: Cargo unloading speed multiplier at Customs Houses ($TYPE_CUSTOMHOUSE) only.
+  - type: bool
+    section: settings
+    key: affect_rail
+    label: Affect Rail Vehicles
+    default: true
+    tooltip: Apply load/unload multipliers to trains and wagons at Customs Houses as well as road trucks.

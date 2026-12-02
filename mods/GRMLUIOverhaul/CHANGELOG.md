@@ -1,5 +1,8 @@
 # Changelog
 
+## [1.0.18]
+- **GRML Workshop Packaging & Poster Icon:** Added 700x700 GRML propaganda poster preview icon, rendered `workshop_item.vdf`, standardized `workshopconfig.ini`, and registered `GRMLUIOverhaul` in the release workflow.
+
 All notable changes to this mod will be documented in this file.
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),

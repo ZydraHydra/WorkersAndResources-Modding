@@ -191,19 +191,22 @@ foreach ($track in $targetTracks) {
     $ContentDir = Join-Path $StageDir "content"
     $PluginDir  = Join-Path $ContentDir "plugins"
 
-    if ($Build) {
-        & (Join-Path $PSScriptRoot "build.ps1") -Mod $Mod -Config Release -GameVersion $gvId -VersionOverride $ResolvedVer
-        if ($LASTEXITCODE -ne 0) {
-            throw "Build failed for $Mod ($gvId)"
+    $isNativeDllMod = Test-Path (Join-Path $ModDir "CMakeLists.txt")
+    if ($isNativeDllMod) {
+        if ($Build) {
+            & (Join-Path $PSScriptRoot "build.ps1") -Mod $Mod -Config Release -GameVersion $gvId -VersionOverride $ResolvedVer
+            if ($LASTEXITCODE -ne 0) {
+                throw "Build failed for $Mod ($gvId)"
+            }
         }
-    }
 
-    $DllSrc = Join-Path $BuildDir "$Mod.dll"
-    if (-not (Test-Path $DllSrc)) {
-        throw "Release DLL not found at $DllSrc — run .\scripts\build.ps1 -Mod $Mod -GameVersion $gvId (or pass -Build)"
-    }
-    if ((Get-Item $DllSrc).Length -le 0) {
-        throw "Release DLL is empty at $DllSrc"
+        $DllSrc = Join-Path $BuildDir "$Mod.dll"
+        if (-not (Test-Path $DllSrc)) {
+            throw "Release DLL not found at $DllSrc — run .\scripts\build.ps1 -Mod $Mod -GameVersion $gvId (or pass -Build)"
+        }
+        if ((Get-Item $DllSrc).Length -le 0) {
+            throw "Release DLL is empty at $DllSrc"
+        }
     }
 
     if (Test-Path $StageDir) {
@@ -211,8 +214,15 @@ foreach ($track in $targetTracks) {
     }
     New-Item -ItemType Directory -Force -Path $PluginDir | Out-Null
 
-    # 1. Copy compiled DLL
-    Copy-Item $DllSrc $PluginDir -Force
+    # 1. Copy compiled DLL (or VFS media_soviet/content assets for content-only mods)
+    if ($isNativeDllMod) {
+        Copy-Item $DllSrc $PluginDir -Force
+    } else {
+        $DistDir = Join-Path $ModDir "dist"
+        if (Test-Path $DistDir) {
+            Copy-Item "$DistDir\*" $ContentDir -Recurse -Force
+        }
+    }
 
     # 2. Copy & validate/stamp RML manifest (prefer stamped CMake manifest if present)
     $ManBuilt = Join-Path $BuildDir "$Mod.rml.json"
@@ -246,10 +256,17 @@ foreach ($track in $targetTracks) {
         [System.IO.File]::WriteAllText((Join-Path $PluginDir "$Mod.grml.json"), $gJson + "`n", (New-Object System.Text.UTF8Encoding $false))
     }
 
-    # 2b. Copy default global plugin INI beside the DLL (if present) so mod managers expose it
+    # 2b. Copy default global plugin INI and declarative .ui.yaml beside the DLL (if present)
     $IniSrc = Join-Path $ModDir "$Mod.ini"
     if (Test-Path $IniSrc) {
         Copy-Item $IniSrc $PluginDir -Force
+    }
+    $UiYamlSrc = Join-Path $BuildDir "$Mod.ui.yaml"
+    if (-not (Test-Path $UiYamlSrc)) {
+        $UiYamlSrc = Join-Path $ModDir "$Mod.ui.yaml"
+    }
+    if (Test-Path $UiYamlSrc) {
+        Copy-Item $UiYamlSrc $PluginDir -Force
     }
 
     # 3. Resolve PublishedFileId (param -> env WORKSHOP_ID_<MOD>_<GV> -> game_versions.json -> 0)

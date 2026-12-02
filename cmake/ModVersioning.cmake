@@ -136,5 +136,14 @@ function(wrsr_configure_mod_version target_name mod_dir)
         endif()
     endforeach()
 
+    # Copy declarative UI schema (<Mod>.ui.yaml) into build output if present
+    if(EXISTS "${mod_dir}/${target_name}.ui.yaml")
+        configure_file(
+            "${mod_dir}/${target_name}.ui.yaml"
+            "${CMAKE_CURRENT_BINARY_DIR}/${target_name}.ui.yaml"
+            COPYONLY
+        )
+    endif()
+
     message(STATUS "Configured ${target_name} v${resolved_version} (WRSR target: ${game_ver})")
 endfunction()

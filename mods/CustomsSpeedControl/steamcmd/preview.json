@@ -1,0 +1,12 @@
+{
+    "gameVersionBadge":  "WRSR 1.2.0.9",
+    "hotkeyBadge":  "GRML + F9",
+    "title":  "CUSTOMS SPEED CONTROL",
+    "subtitle":  "Scale border Customs House load \u0026 unload speeds via F9",
+    "icon":  "CustomsSpeedControl",
+    "tags":  [
+                 "Faster Border Cargo",
+                 "Trucks \u0026 Trains",
+                 "Domestic Untouched"
+             ]
+}

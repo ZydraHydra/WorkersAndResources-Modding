@@ -1,0 +1,54 @@
+tabTitle: Tech Service
+iniFile: TechServiceControl.ini
+mainMenuAvailable: true
+controls:
+  - type: header
+    label: General
+  - type: bool
+    section: settings
+    key: override_enabled
+    label: Enable Threshold Overrides
+    default: true
+    tooltip: Master toggle for Technical Services dispatch threshold overrides.
+  - type: header
+    label: Dispatch Thresholds
+  - type: float
+    section: settings
+    key: snowplow_min_pct
+    label: Snowplow Min Snow (%)
+    min: 0.0
+    max: 100.0
+    step: 5.0
+    format: "%.0f%%"
+    default: 20.0
+    tooltip: Minimum road snow accumulation percentage before dispatching snowplows.
+  - type: float
+    section: settings
+    key: garbage_min_pct
+    label: Garbage Min Fill (%)
+    min: 0.0
+    max: 100.0
+    step: 5.0
+    format: "%.0f%%"
+    default: 65.0
+    tooltip: Minimum waste bin fill percentage before dispatching garbage trucks.
+  - type: float
+    section: settings
+    key: sewage_min_pct
+    label: Sewage Min Fill (%)
+    min: 0.0
+    max: 100.0
+    step: 5.0
+    format: "%.0f%%"
+    default: 70.0
+    tooltip: Minimum sewage tank fill percentage before dispatching sewage trucks.
+  - type: float
+    section: settings
+    key: water_below_pct
+    label: Water Below (%)
+    min: 0.0
+    max: 100.0
+    step: 5.0
+    format: "%.0f%%"
+    default: 40.0
+    tooltip: Dispatch water trucks when building water reserve drops below this percentage.

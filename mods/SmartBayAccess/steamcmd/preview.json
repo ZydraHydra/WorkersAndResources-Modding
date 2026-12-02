@@ -1,0 +1,12 @@
+{
+    "gameVersionBadge":  "WRSR 1.2.0.9",
+    "hotkeyBadge":  "GRML + F9",
+    "title":  "SMART BAY ACCESS",
+    "subtitle":  "Multi-bay road apron batching for busy stations \u0026 depots",
+    "icon":  "SmartBayAccess",
+    "tags":  [
+                 "No Bay Bottlenecks",
+                 "Parallel Maneuvering",
+                 "Faster Depots"
+             ]
+}

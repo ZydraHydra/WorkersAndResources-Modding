@@ -1,28 +1,59 @@
 {
-  "gameVersionBadge": "WRSR 1.2.0.9",
-  "hotkeyBadge": "PRESS F9 IN-GAME",
-  "title": "WESTPAKET",
-  "subtitle": "GDR family parcels, Intershop USD skim & border customs regimes",
-  "pills": [
-    "GRML v2+",
-    "SIDECAR SAVE-SAFE",
-    "F9 OVERLAY"
-  ],
-  "windowTitle": "GRML Mod Settings [F9]",
-  "tabs": [
-    { "label": "Westpaket", "active": true },
-    { "label": "Trade Limits", "active": false },
-    { "label": "Bay Access", "active": false }
-  ],
-  "hookStatus": "Active — Westpaket monthly remittance hook armed",
-  "windowDesc": "Model GDR Westpakete: consumer need relief, USD treasury skim & loyalty drift.",
-  "sliders": [
-    { "label": "Initial Ties %", "valueText": "15.0%", "fraction": 0.15 },
-    { "label": "USD Skim / Month", "valueText": "$4.50", "fraction": 0.09 },
-    { "label": "Consumer Relief %", "valueText": "35.0%", "fraction": 0.35 }
-  ],
-  "presets": ["Open Intershop", "Standard Monitoring", "Strict Confiscation"],
-  "footerCounter": "Save-safe sidecar: westpaket.bin",
-  "tagline": "Hard currency for the Republic, Western goods for the people — at a cost",
-  "footer": "GRML v2 | Zero per-tick overhead | Saved to FamilyRemittances.ini"
+    "gameVersionBadge":  "WRSR 1.2.0.9",
+    "hotkeyBadge":  "PRESS F9 IN-GAME",
+    "title":  "WESTPAKET",
+    "subtitle":  "GDR family parcels, Intershop USD skim \u0026 border customs regimes",
+    "pills":  [
+                  "GRML v2+",
+                  "SIDECAR SAVE-SAFE",
+                  "F9 OVERLAY"
+              ],
+    "windowTitle":  "GRML Mod Settings [F9]",
+    "tabs":  [
+                 {
+                     "label":  "Westpaket",
+                     "active":  true
+                 },
+                 {
+                     "label":  "Trade Limits",
+                     "active":  false
+                 },
+                 {
+                     "label":  "Bay Access",
+                     "active":  false
+                 }
+             ],
+    "hookStatus":  "Active — Westpaket monthly remittance hook armed",
+    "windowDesc":  "Model GDR Westpakete: consumer need relief, USD treasury skim \u0026 loyalty drift.",
+    "sliders":  [
+                    {
+                        "label":  "Initial Ties %",
+                        "valueText":  "15.0%",
+                        "fraction":  0.15
+                    },
+                    {
+                        "label":  "USD Skim / Month",
+                        "valueText":  "$4.50",
+                        "fraction":  0.09
+                    },
+                    {
+                        "label":  "Consumer Relief %",
+                        "valueText":  "35.0%",
+                        "fraction":  0.35
+                    }
+                ],
+    "presets":  [
+                    "Open Intershop",
+                    "Standard Monitoring",
+                    "Strict Confiscation"
+                ],
+    "footerCounter":  "Save-safe sidecar: westpaket.bin",
+    "tagline":  "Hard currency for the Republic, Western goods for the people — at a cost",
+    "footer":  "GRML v2 | Zero per-tick overhead | Saved to FamilyRemittances.ini",
+    "tags":  [
+                 "Westpaket Parcels",
+                 "Intershop USD",
+                 "Border Policies"
+             ],
+    "artwork":  "artwork.png"
 }

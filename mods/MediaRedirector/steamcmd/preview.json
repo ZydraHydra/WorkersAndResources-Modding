@@ -1,0 +1,12 @@
+{
+    "gameVersionBadge":  "WRSR 1.2.0.9",
+    "hotkeyBadge":  "GRML + F9",
+    "title":  "MEDIA REDIRECTOR",
+    "subtitle":  "Non-destructive VFS asset overrides for media_soviet\\",
+    "icon":  "MediaRedirector",
+    "tags":  [
+                 "Safe Asset Overrides",
+                 "Auto Load Order",
+                 "Conflict Detection"
+             ]
+}

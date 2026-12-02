@@ -33,7 +33,7 @@
                       "mod":  "FamilyRemittances",
                       "workshopTitle":  "WRSR Tweaks: Westpaket (Family Remittances \u0026 Intershop)",
                       "publishedFileId":  "3849443768",
-                      "version":  "1.0.10",
+                      "version":  "1.0.11",
                       "workshopUrl":  "https://steamcommunity.com/sharedfiles/filedetails/?id=3849443768",
                       "summary":  "Native x64 C++20 plugin for **Workers \u0026 Resources: Soviet Republic** (`SOVIET64.exe` `1.2.0.8` / `1.2.0.9`) modeling the Cold War East German (*DDR*) dynamic of Western family parcels (*Westpakete*) and *Intershop* / *Genex* hard-currency (*Valuta*) remittances via the **`F9`** overlay (`Westpaket` tab)."
                   },

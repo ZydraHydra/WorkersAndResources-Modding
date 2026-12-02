@@ -1,5 +1,8 @@
 # Changelog
 
+## [1.0.13]
+- **GRML Declarative UI & Metadata:** Added `AdaptiveSimSpeed.ui.yaml` for live settings in both the GRML Launcher and in-game `F9` hub, refreshed the 700x700 GRML propaganda poster preview icon, and updated Workshop metadata to list GRML (`3846999477`) as a required item.
+
 ## [1.0.10]
 - **Shared `F9` Overlay Update:** Updated `WRSR Tweaks [F9]` overlay hub to hide in-game tweak tabs on the Main Menu until a republic is loaded and support collapsible/live-telemetry ABI extensions (for `MediaRedirector`).
 

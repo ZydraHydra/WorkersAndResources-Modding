@@ -1,0 +1,120 @@
+tabTitle: Family Remittances
+iniFile: FamilyRemittances.ini
+mainMenuAvailable: true
+controls:
+  - type: header
+    label: Westpaket Policy
+  - type: int
+    section: Westpaket
+    key: policy_mode
+    label: Border Policy Mode
+    min: 0
+    max: 2
+    step: 1
+    format: "%d"
+    default: 1
+    tooltip: "0 = Open Intershop (1.25x USD, 1.25x loyalty decay), 1 = Standard Border Monitoring, 2 = Strict Customs Confiscation."
+  - type: header
+    label: Ties & Economics
+  - type: float
+    section: Westpaket
+    key: initial_ties_pct
+    label: Initial Western Ties (%)
+    min: 0.0
+    max: 100.0
+    step: 1.0
+    format: "%.1f%%"
+    default: 15.0
+    tooltip: Percentage of households starting with Western family ties.
+  - type: float
+    section: Westpaket
+    key: generational_retention_pct
+    label: Generational Retention (%)
+    min: 0.0
+    max: 100.0
+    step: 5.0
+    format: "%.0f%%"
+    default: 75.0
+    tooltip: Percentage of family ties retained across generations.
+  - type: float
+    section: Westpaket
+    key: usd_per_household_month
+    label: USD per Household / Month
+    min: 0.0
+    max: 50.0
+    step: 0.5
+    format: "%.2f USD"
+    default: 4.50
+    tooltip: Monthly hard-currency remittance received per tied household.
+  - type: float
+    section: Westpaket
+    key: consumer_relief_pct
+    label: Consumer Relief (%)
+    min: 0.0
+    max: 100.0
+    step: 5.0
+    format: "%.0f%%"
+    default: 35.0
+    tooltip: Consumer goods demand offset provided by incoming Westpaket parcels.
+  - type: header
+    label: Loyalty, Happiness & Confiscation
+  - type: float
+    section: Westpaket
+    key: loyalty_decay_pct
+    label: Loyalty Decay (%)
+    min: 0.0
+    max: 10.0
+    step: 0.1
+    format: "%.2f%%"
+    default: 0.80
+    tooltip: Monthly loyalty decay on households receiving Western parcels.
+  - type: float
+    section: Westpaket
+    key: happiness_bump_pct
+    label: Happiness Bump (%)
+    min: 0.0
+    max: 20.0
+    step: 0.5
+    format: "%.2f%%"
+    default: 2.00
+    tooltip: Happiness bonus granted when parcels are delivered.
+  - type: float
+    section: Westpaket
+    key: health_bump_pct
+    label: Health Bump (%)
+    min: 0.0
+    max: 10.0
+    step: 0.1
+    format: "%.2f%%"
+    default: 0.50
+    tooltip: Health bonus granted when parcels are delivered.
+  - type: float
+    section: Westpaket
+    key: escape_happiness_threshold
+    label: Escape Happiness Threshold
+    min: 0.0
+    max: 100.0
+    step: 5.0
+    format: "%.1f"
+    default: 45.0
+    tooltip: Happiness threshold below which tied citizens are more likely to attempt defection.
+  - type: float
+    section: Westpaket
+    key: confiscation_rate_pct
+    label: Confiscation Rate (%)
+    min: 0.0
+    max: 100.0
+    step: 5.0
+    format: "%.0f%%"
+    default: 40.0
+    tooltip: Fraction of parcels seized under Strict Customs Confiscation mode.
+  - type: float
+    section: Westpaket
+    key: confiscation_penalty_pct
+    label: Confiscation Penalty (%)
+    min: 0.0
+    max: 25.0
+    step: 0.5
+    format: "%.2f%%"
+    default: 4.00
+    tooltip: Happiness penalty applied when a household's parcel is confiscated.

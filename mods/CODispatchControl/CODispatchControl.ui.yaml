@@ -1,0 +1,46 @@
+tabTitle: CO Dispatch
+iniFile: CODispatchControl.ini
+mainMenuAvailable: true
+controls:
+  - type: header
+    label: Construction Office Dispatch Thresholds
+  - type: float
+    section: settings
+    key: min_material_fill_pct
+    label: Min Material Fill (%)
+    min: 0.0
+    max: 100.0
+    step: 5.0
+    format: "%.0f%%"
+    default: 50.0
+    tooltip: Minimum material fill percentage of truck capacity before dispatching a CO material run (0 = vanilla).
+  - type: float
+    section: settings
+    key: min_bus_workday_ratio
+    label: Min Bus Workday Ratio
+    min: 0.0
+    max: 1.0
+    step: 0.05
+    format: "%.2f"
+    default: 0.50
+    tooltip: Minimum remaining workday/worker ratio required before dispatching a CO passenger bus.
+  - type: int
+    section: settings
+    key: max_trucks_en_route
+    label: Max Trucks En Route
+    min: 0
+    max: 16
+    step: 1
+    format: "%d"
+    default: 2
+    tooltip: Maximum simultaneous CO material trucks allowed en route to the same construction site (0 = unlimited).
+  - type: float
+    section: settings
+    key: final_topoff_floor_tons
+    label: Final Top-Off Floor (t)
+    min: 0.0
+    max: 25.0
+    step: 0.5
+    format: "%.1f t"
+    default: 1.5
+    tooltip: Allow dispatching even below min fill % when remaining site demand is at or below this tonnage.

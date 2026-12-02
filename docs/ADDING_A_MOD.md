@@ -6,19 +6,21 @@ Follow these steps to create a new x64 C++ plugin under `mods/`:
    ```text
    mods/MyNewMod/
    ├── CMakeLists.txt
+   ├── MyNewMod.grml.json
    ├── MyNewMod.rml.json
+   ├── MyNewMod.ui.yaml          # Optional declarative UI schema for GRML Launcher & F9
    ├── VERSION                 # Base MAJOR.MINOR (e.g. "1.0"); patch auto-derived from git
    ├── game_versions.json      # Optional visual "workshopTitle", primary "latest" ID + legacy WRSR IDs
    ├── README.md
    ├── src/
    │   └── main.cpp
    └── steamcmd/
-       ├── preview.json             # Spec for scripts/generate_preview.ps1 (700x700 suite style)
+       ├── preview.json             # Spec for scripts/generate_preview.ps1 (700x700 GRML poster style; optional "artwork")
        ├── workshop_sections.json   # Mod sections for templates/workshop_description.vdf.tpl
        ├── workshopconfig.ini
        └── workshop_item.vdf        # Rendered via scripts/render_workshop_vdf.ps1
    ```
-   - **Preview Image Standard**: Define `steamcmd/preview.json` and run `.\scripts\generate_preview.ps1 -Mod MyNewMod` so all mods share the 700×700 Soviet dark-gold-crimson UI mockup style.
+   - **Preview Image Standard**: Define `steamcmd/preview.json` (with `"tags"` and optional `"artwork"` for content/theme mods) and run `.\scripts\generate_preview.ps1 -Mod MyNewMod` so all mods share the 700×700 GRML constructivist poster style.
    - **Workshop Description Standard**: Define `steamcmd/workshop_sections.json` and run `.\scripts\render_workshop_vdf.ps1 -Mod MyNewMod` to render `steamcmd/workshop_item.vdf` from `templates/workshop_description.vdf.tpl` (shared Alpha notice, GRML + TesmioLoader setup, and changelog footer).
 2. **Wire automatic versioning & shared library** in `mods/MyNewMod/CMakeLists.txt`:
    - Link `wrsr_common` for `wrsr/loader_abi.hpp`, `wrsr/logger.hpp`, `wrsr/pe_utils.hpp`, `wrsr/offsets.hpp`, and `wrsr/game_signatures.hpp` (shared WRSR PE profiles, AOB resolvers, `ResourceVector`, and `DistTask` helpers backed by `common/config/offsets.ini`).

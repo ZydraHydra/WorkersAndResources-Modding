@@ -1,0 +1,40 @@
+tabTitle: DO Batching
+iniFile: SmartDOBatching.ini
+mainMenuAvailable: true
+controls:
+  - type: header
+    label: Distribution Office Minimum Fill
+  - type: float
+    section: settings
+    key: min_truck_fill_pct
+    label: Min Truck Fill (%)
+    min: 0.0
+    max: 100.0
+    step: 5.0
+    format: "%.0f%%"
+    default: 50.0
+    tooltip: Minimum cargo fill percentage of truck capacity before a Road Distribution Office dispatches (0 = vanilla).
+  - type: float
+    section: settings
+    key: min_train_fill_pct
+    label: Min Train Fill (%)
+    min: 0.0
+    max: 100.0
+    step: 5.0
+    format: "%.0f%%"
+    default: 60.0
+    tooltip: Minimum cargo fill percentage of train capacity before a Rail Distribution Office dispatches (0 = vanilla).
+  - type: header
+    label: Safety & Exemptions
+  - type: bool
+    section: settings
+    key: exempt_essentials
+    label: Exempt Essential Goods
+    default: true
+    tooltip: Always dispatch Food, Meat, Alcohol, Medicine/Chemicals, Coal, Water, and Fuel immediately.
+  - type: bool
+    section: settings
+    key: prevent_small_building_deadlock
+    label: Prevent Small Building Deadlock
+    default: true
+    tooltip: Cap minimum batch size at 85% of destination storage capacity so small buildings never deadlock.

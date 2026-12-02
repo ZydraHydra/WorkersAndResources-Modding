@@ -1,0 +1,18 @@
+tabTitle: Media Redirector
+iniFile: MediaRedirector.ini
+mainMenuAvailable: true
+controls:
+  - type: header
+    label: Virtual File System (VFS) Redirection
+  - type: bool
+    section: settings
+    key: enabled
+    label: Enable VFS Redirection
+    default: true
+    tooltip: Enable or disable runtime VFS redirection for read-only media_soviet\ file opens.
+  - type: bool
+    section: settings
+    key: scan_workshop_overrides
+    label: Scan Workshop Overrides
+    default: true
+    tooltip: Scan subscribed Steam Workshop folders containing media_soviet\ or override\ packs.

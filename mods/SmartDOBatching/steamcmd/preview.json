@@ -1,0 +1,12 @@
+{
+    "gameVersionBadge":  "WRSR 1.2.0.9",
+    "hotkeyBadge":  "GRML + F9",
+    "title":  "SMART DO BATCHING",
+    "subtitle":  "Minimum fill thresholds for Road \u0026 Rail Distribution Offices",
+    "icon":  "SmartDOBatching",
+    "tags":  [
+                 "Full Truck \u0026 Train Loads",
+                 "Essentials Exempt",
+                 "Deadlock-Free"
+             ]
+}

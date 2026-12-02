@@ -125,6 +125,12 @@ foreach ($m in $modNames) {
         $IniSrc = Join-Path $Root "mods\$m\$m.ini"
     }
 
+    $isNativeDllMod = Test-Path (Join-Path $Root "mods\$m\CMakeLists.txt")
+    if (-not $isNativeDllMod) {
+        Write-Host "• Skipping $m (content-only / VFS mod, no DLL)" -ForegroundColor DarkGray
+        continue
+    }
+
     if (-not (Test-Path $DllSrc)) {
         throw "Built DLL not found at $DllSrc — run .\scripts\build.ps1 -Mod $m -GameVersion $gv first"
     }
@@ -141,6 +147,13 @@ foreach ($m in $modNames) {
         }
         if (Test-Path $GrmlManSrc) {
             Copy-Item $GrmlManSrc $TargetDir -Force
+        }
+        $UiYamlSrc = Join-Path $BuildDir "$m.ui.yaml"
+        if (-not (Test-Path $UiYamlSrc)) {
+            $UiYamlSrc = Join-Path $Root "mods\$m\$m.ui.yaml"
+        }
+        if (Test-Path $UiYamlSrc) {
+            Copy-Item $UiYamlSrc $TargetDir -Force
         }
         $IniDest   = Join-Path $TargetDir "$m.ini"
         $iniCopied = $false

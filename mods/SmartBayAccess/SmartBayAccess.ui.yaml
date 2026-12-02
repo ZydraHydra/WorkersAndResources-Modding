@@ -1,0 +1,16 @@
+tabTitle: Smart Bay Access
+iniFile: SmartBayAccess.ini
+mainMenuAvailable: true
+controls:
+  - type: header
+    label: Multi-Bay Road Apron Batching
+  - type: int
+    section: SmartBayAccess
+    key: mode
+    label: Apron Batching Mode
+    min: 0
+    max: 2
+    step: 1
+    format: "%d"
+    default: 1
+    tooltip: "0 = Vanilla (1 vehicle at a time), 1 = Same-Direction Batching (recommended), 2 = Unrestricted Bay Entry."

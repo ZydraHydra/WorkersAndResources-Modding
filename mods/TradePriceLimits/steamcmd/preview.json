@@ -1,0 +1,12 @@
+{
+    "gameVersionBadge":  "WRSR 1.2.0.9",
+    "hotkeyBadge":  "GRML + F8 / F9",
+    "title":  "TRADE PRICE LIMITS",
+    "subtitle":  "RUB \u0026 USD Max Buy / Min Sell dispatch thresholds",
+    "icon":  "TradePriceLimits",
+    "tags":  [
+                 "Max Buy / Min Sell",
+                 "RUB \u0026 USD Caps",
+                 "Inflation-Safe"
+             ]
+}

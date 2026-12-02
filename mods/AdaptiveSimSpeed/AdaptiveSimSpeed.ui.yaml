@@ -1,0 +1,50 @@
+tabTitle: Sim Speed
+iniFile: AdaptiveSimSpeed.ini
+mainMenuAvailable: true
+controls:
+  - type: header
+    label: General
+  - type: bool
+    section: settings
+    key: enabled
+    label: Enable Adaptive Sim Speed
+    default: true
+    tooltip: Master toggle for hardware-adaptive fast-forward scaling.
+  - type: bool
+    section: settings
+    key: only_boost_3x
+    label: Only Boost 3x Speed
+    default: true
+    tooltip: Apply adaptive scaling only when the game is set to 3x fast-forward (leave 1x and 2x vanilla).
+  - type: header
+    label: Performance & Speed Limits
+  - type: float
+    section: settings
+    key: max_speed_multiplier
+    label: Max Speed Multiplier
+    min: 1.0
+    max: 15.0
+    step: 0.25
+    format: "%.2fx"
+    default: 8.0
+    tooltip: Upper bound for adaptive fast-forward speed when GPU/CPU headroom allows.
+  - type: int
+    section: settings
+    key: target_min_fps
+    label: Target Min FPS
+    min: 15
+    max: 144
+    step: 5
+    format: "%d FPS"
+    default: 60
+    tooltip: Minimum frame rate floor; adaptive speed throttles back if FPS drops near this target.
+  - type: float
+    section: settings
+    key: render_reserve_ms
+    label: Render Reserve (ms)
+    min: 1.0
+    max: 16.0
+    step: 0.5
+    format: "%.1f ms"
+    default: 4.0
+    tooltip: Frame time reserve kept free for rendering and input responsiveness.

@@ -15,7 +15,9 @@ Source code & releases: [url=https://github.com/ZydraHydra/WorkersAndResources-M
 
 [b]Alpha Field Dispatch:[/b] Treat this mod as an early [b]Alpha[/b] release. It has been verified on WRSR `1.2.0.8` and `1.2.0.9` and needs broader field testing on large late-game republics. Back up your saves first and report any issues on GitHub!
 
-[h1]Wait - What is a DLL Mod? (Step-by-Step Setup)[/h1]Ordinary Steam Workshop mods only add buildings or vehicles. Because [b]SmartBayAccess[/b] adds an in-game [b]F9[/b] overlay and hooks into game logic, it needs a [b]Mod Loader[/b] alongside the game. Simply clicking Play in Steam will [b]not[/b] load DLL mods on its own.
+[h1]Wait - What is a DLL Mod? (Step-by-Step Setup)[/h1][b]Required Item:[/b] [url=https://steamcommunity.com/sharedfiles/filedetails/?id=3846999477]Glorious Republic Mod Loader (GRML)[/url] (Workshop ID: [i]3846999477[/i])
+
+Ordinary Steam Workshop mods only add buildings or vehicles. Because [b]SmartBayAccess[/b] adds an in-game [b]F9[/b] overlay and hooks into game logic, it needs a [b]Mod Loader[/b] alongside the game. Simply clicking Play in Steam will [b]not[/b] load DLL mods on its own.
 
 Both [b]Glorious Republic Mod Loader (GRML)[/b] and [b]TesmioLoader (v0.4.6+)[/b] automatically find subscribed Steam Workshop DLL mods - [b]no manual file copying required[/b]:
 

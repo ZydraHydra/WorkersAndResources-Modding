@@ -1,0 +1,97 @@
+"workshopitem"
+{
+    "appid"           "784150"
+    "publishedfileid" "{PUBLISHED_FILE_ID}"
+    "contentfolder"   "{CONTENT_DIR}"
+    "previewfile"     "{PREVIEW_FILE}"
+    "visibility"      "{VISIBILITY}"
+    "title"           "{WORKSHOP_TITLE}"
+    "description"     "[h1]Comrade, Unify Your Republic's Visual Language with the GRML Aesthetic![/h1]Tired of the jarring mismatch between the Glorious Republic Mod Loader's sleek dark-gold industrial interface and the vanilla game's dated widgets? The Supreme Soviet Design Bureau has decreed: **one visual language for the in-game UI**.
+
+[b]GRML UI Overhaul[/b] reskins Workers & Resources: Soviet Republic's in-game widgets to match the GRML Launcher and F9 overlay — buttons, checkboxes, radio buttons, sliders, textboxes and comboboxes — all via GRML's built-in Virtual File System (VFS) override mechanism.
+
+[b]⚠️ EARLY ALPHA NOTICE:[/b] This mod is a **pure content pack** — **no DLL, no runtime code, no F9 tab**. It delivers 14 format-exact DDS replacements through GRML's launcher VFS — enable the "GRML UI Overhaul" pack in the GRML Launcher's VFS Overrides tab and relaunch. No memory patching, no offset scanning, no risk of breaking on game updates. The main menu, loading screens, control hints and bitmap fonts are intentionally left vanilla in this release. Back up your saves and report visual issues on GitHub!
+
+{EDITION_HEADER}
+Source code & releases: [url=https://github.com/ZydraHydra/WorkersAndResources-Modding]ZydraHydra GitHub[/url]
+
+[b]Alpha Field Dispatch:[/b] Treat this mod as an early [b]Alpha[/b] release. It has been verified on WRSR `1.2.0.8` and `1.2.0.9` and needs broader field testing on large late-game republics. Back up your saves first and report any issues on GitHub!
+
+[h1]Wait - What is a DLL Mod? (Step-by-Step Setup)[/h1][b]Required Item:[/b] [url=https://steamcommunity.com/sharedfiles/filedetails/?id=3846999477]Glorious Republic Mod Loader (GRML)[/url] (Workshop ID: [i]3846999477[/i])
+
+Ordinary Steam Workshop mods only add buildings or vehicles. Because [b]GRMLUIOverhaul[/b] adds an in-game [b]N/A (No DLL)[/b] overlay and hooks into game logic, it needs a [b]Mod Loader[/b] alongside the game. Simply clicking Play in Steam will [b]not[/b] load DLL mods on its own.
+
+Both [b]Glorious Republic Mod Loader (GRML)[/b] and [b]TesmioLoader (v0.4.6+)[/b] automatically find subscribed Steam Workshop DLL mods - [b]no manual file copying required[/b]:
+
+[b]Option A - Glorious Republic Mod Loader (GRML - Recommended):[/b]
+[list=1]
+[*] Subscribe to this mod ([b]GRMLUIOverhaul[/b]) - Workshop ID [i]{PUBLISHED_FILE_ID}[/i].
+[*] Subscribe to [url=https://steamcommunity.com/sharedfiles/filedetails/?id=3846999477]Glorious Republic Mod Loader (GRML)[/url] ([url=https://github.com/ZydraHydra/GloriousRepublicModLoader]GitHub[/url]).
+[*] Open [b]GloriousRepublicModLoader.exe[/b] from:
+[code]<Your Steam Library>\steamapps\workshop\content\784150\3846999477\GloriousRepublicModLoader.exe[/code]
+(Tip: create a Desktop shortcut or add it to Steam as a Non-Steam Game.)
+[*] Tick [b]GRMLUIOverhaul[/b], click [b]Launch[/b], and press [b]N/A (No DLL)[/b] in-game! (GRML provides the unified F9 Mod Settings hub, OTA offset updates, and automatic savegame backups.)
+[/list]
+[b]Option B - TesmioLoader (v0.4.6+ - Legacy Alternative):[/b]
+[list=1]
+[*] Subscribe to this mod ([b]GRMLUIOverhaul[/b]) - Workshop ID [i]{PUBLISHED_FILE_ID}[/i].
+[*] Download & extract [url=https://github.com/MaxLegend/TesmioLoader/releases]TesmioLoader (v0.4.6+)[/url] into your WRSR game directory ([url=https://maxlegend.github.io/TesmioLoaderDocs/#/getting-started]Docs[/url]).
+[*] Run [b]tesmiolauncher.exe[/b]. Since v0.4, TesmioLoader automatically scans your Steam Workshop folder and lists subscribed DLL plugins (if your Workshop is in a separate Steam library, set it in the launcher / [i]workshop_path[/i]).
+[*] Tick [b]GRMLUIOverhaul[/b], launch WRSR, and press [b]N/A (No DLL)[/b] in-game!
+[/list]
+(Manual/Non-Steam only: this Workshop item's DLL lives at [code]<Your Steam Library>\steamapps\workshop\content\784150\{PUBLISHED_FILE_ID}\plugins\GRMLUIOverhaul.dll[/code] -> copy into [code]<Game Dir>\plugins\[/code] if you aren't using Steam Workshop scanning.)
+
+[h1]Operating GRML UI Overhaul (Requires GRML)[/h1][list]
+[*] Subscribe to this mod and [url=https://steamcommunity.com/sharedfiles/filedetails/?id=3846999477]Glorious Republic Mod Loader (GRML)[/url].
+[*] Launch via [b]GloriousRepublicModLoader.exe[/b] (Workshop content path: [i]steamapps\workshop\content\784150\3846999477\[/i]).
+[*] In the GRML Launcher, open the [b]VFS Overrides[/b] tab.
+[*] Find [b]GRML UI Overhaul[/b] in the pack list, tick [b]Enabled[/b], and click [b]Launch[/b].
+[*] The game launches with the reskinned in-game widgets — no further steps needed.
+[/list]
+
+[b]No GRML? No Asset Overrides.[/b] This mod **only works with GRML** because it relies on GRML's launcher VFS override system. Other loaders (RML, TesmioLoader) do not provide a VFS mechanism for asset overrides.
+
+[h1]What Gets Reskinned[/h1][list]
+[*] [b]Widget Frames (gui/default/):[/b] Button (9-slice), Checkbox (on/off), Radio (on/off), Slider (track + grab), Textbox, Combobox (control, arrow, dropdown, slider, selector) and the white selector texture — 14 DDS files.
+[*] Every replacement keeps the [b]vanilla filename, pixel dimensions and DDS format[/b] (DXT5; white.dds stays DXT1) so the engine's GUI loader accepts it without code changes.
+[/list]
+
+[h1]Intentionally Vanilla (For Now)[/h1][list]
+[*] Main menu backgrounds, logos and loading screens.
+[*] Control hint images (keyboard, mouse, gamepad, joystick).
+[*] Bitmap fonts and font configs — a text .fnt is not compatible with the game's binary BMFont reader, so font replacement waits for a proper binary atlas writer.
+[/list]
+
+[h1]Presets & Variants[/h1][list]
+[*] [b]grml_dark (default):[/b] Standard GRML palette — #131518 bg, #d4a853 gold accent
+[*] [b]grml_high_contrast:[/b] WCAG AA compliant — lighter text, darker panels, saturated gold
+[*] Generate variants via [i]build_skin.py --preset grml_high_contrast[/i]
+[/list]
+
+[h1]Five-Year Plan Guarantees (Zero-Code, Save-Safe, Update-Resilient)[/h1][list]
+[*] [b]Pure VFS Layer 1:[/b] No CreateFileW hooks, no memory patching, no AOB scanning. GRML's launcher VFS mounts overrides at startup — 100% non-destructive.
+[*] [b]Zero Runtime Overhead:[/b] No DLL loaded, no hot-path code, no allocations, no hooks.
+[*] [b]Format-Exact Replacements:[/b] The generator reads each vanilla asset's dimensions and DDS flavour and emits the same shape; missing sources are skipped, never guessed.
+[*] [b]Update-Resilient:[/b] Game updates only affect base assets in media_soviet\. Our overrides in media_overrides\ are untouched. Regenerate with [i]build_skin.py[/i] if vanilla UI layout changes.
+[*] [b]Graceful Degradation:[/b] Without GRML, mod simply does nothing (no DLL to load). No crashes, no conflicts.
+[*] [b]Procedural Generation:[/b] All assets built from [i]theme_tokens.json[/i] + [i]skin_manifest.json[/i], with a built-in BC1/BC3 DDS encoder — no texconv required.
+[/list]
+
+[h1]Companion Mods (GRML Ecosystem)[/h1][list]
+[*] [url=https://steamcommunity.com/sharedfiles/filedetails/?id=3846999477][b]Glorious Republic Mod Loader (GRML)[/b][/url] — **Required** for VFS overrides; provides unified F9 hub, OTA offsets, save backups.
+[*] [url=https://steamcommunity.com/sharedfiles/filedetails/?id=3846470422][b]MediaRedirector[/b][/url] — Advanced VFS with priority ordering & conflict detection (stacks with this mod).
+[*] [url=https://steamcommunity.com/sharedfiles/filedetails/?id=3846322975][b]AdaptiveSimSpeed[/b][/url] — Hardware-adaptive fast-forward (up to 15x) via F9.
+[*] [url=https://steamcommunity.com/sharedfiles/filedetails/?id=3846054095][b]SmartBayAccess[/b][/url] — Eliminate multi-bay courtyard bottlenecks via F9.
+[*] [url=https://steamcommunity.com/sharedfiles/filedetails/?id=3845944617][b]CustomsSpeedControl[/b][/url] — Scale Customs House cargo speeds live via F9.
+[*] [url=https://steamcommunity.com/sharedfiles/filedetails/?id=3846041311][b]CODispatchControl[/b][/url] — Match CO truck/bus sizes to site demand via F9.
+[*] [url=https://steamcommunity.com/sharedfiles/filedetails/?id=3845998630][b]SmartDOBatching[/b][/url] — Minimum fill threshold for Distribution Offices via F9.
+[*] [url=https://steamcommunity.com/sharedfiles/filedetails/?id=3846052185][b]TechServiceControl[/b][/url] — Customize snowplow/garbage/sewage/water dispatch via F9.
+[*] [url=https://steamcommunity.com/sharedfiles/filedetails/?id=3845533384][b]TradePriceLimits[/b][/url] — Per-resource Max Buy / Min Sell price thresholds via F8.
+[/list]{CHANGELOG_SECTION}"
+    "language"        "english"
+    "tags"
+    {
+        "0"               "Script"
+    }
+    "changenote"      "{CHANGENOTE}"
+}
