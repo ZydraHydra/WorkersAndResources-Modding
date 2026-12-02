@@ -31,6 +31,8 @@
   ],
   "optional_offsets": [
     "buildings_vector",
-    "tourism_usd_ledger"
+    "tourism_usd_ledger",
+    "resource_vector",
+    "resource_stride"
   ]
 }

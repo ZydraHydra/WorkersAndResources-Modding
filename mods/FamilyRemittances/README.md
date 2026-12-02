@@ -44,7 +44,7 @@ Both [**Glorious Republic Mod Loader (GRML)**](https://steamcommunity.com/shared
 - **Runtime Border Customs Regimes (`F9` -> `Westpaket`):**
   - **Mode 0 — Open *Intershop* Policy:** `100%` parcel delivery, `1.25x` USD skim, `1.25x` loyalty decay.
   - **Mode 1 — Standard Border Monitoring (Default):** `100%` parcel delivery, `1.0x` USD skim, `1.0x` loyalty decay.
-  - **Mode 2 — Strict Customs Confiscation:** Seizes `40%` of parcels (`0` USD, `-4.0%` happiness penalty, `0` loyalty decay) and deposits seized `clothes` & `eletronics` into the first available Customs House stockpile.
+  - **Mode 2 — Strict Customs Confiscation:** Seizes `40%` of parcels (`0` USD, `-4.0%` happiness penalty, `0` loyalty decay) and converts seized `clothes` & `eletronics` into **Rubles** at live world-market `sellRub` prices with a **+35% Western-to-East scarcity premium**.
 - **Live Telemetry & Debug Cycle:**
   - View tied population count/%, last-month & cumulative USD harvested, delivered vs. confiscated parcels, and average loyalty delta, or click **Trigger Monthly Remittance Cycle** in-game to test immediately.
 

@@ -24,8 +24,9 @@ namespace westpaket {
 namespace {
 
 constexpr uint32_t kSidecarMagic   = 0x4B415057u; // "WPAK"
-constexpr uint32_t kSidecarVersion = 1u;
+constexpr uint32_t kSidecarVersion = 2u;
 constexpr uint32_t kMaxSidecarEntries = 2000000u;
+constexpr float    kWesternEastPremium = 1.35f; // +35% Western-origin scarcity premium in Eastern market
 
 constexpr int32_t kMonthDays[12] = {31, 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31};
 
@@ -211,58 +212,57 @@ bool sehCreditTreasuryUsd(const EngineBindings& b, double amountUsd) noexcept
     }
 }
 
-// Pure-SEH helper: deposit seized clothes & electronics into first available Customs House stockpile.
-void sehDepositToFirstCustomsHouse(const EngineBindings& b, float clothesTons, float electronicsTons) noexcept
+// Pure-SEH helper: credit RUB to Republic treasury.
+bool sehCreditTreasuryRub(const EngineBindings& b, double amountRub) noexcept
 {
-    if (!b.buildingsVecPtr || (clothesTons <= 0.0f && electronicsTons <= 0.0f)) {
-        return;
+    if (!b.gameObj || amountRub == 0.0) {
+        return false;
     }
     __try {
-        uintptr_t* beg = *reinterpret_cast<uintptr_t* const*>(b.buildingsVecPtr);
-        uintptr_t* end = *reinterpret_cast<uintptr_t* const*>(b.buildingsVecPtr + 8);
-        if (!beg || !end || end <= beg || (end - beg) > 500000) {
-            return;
-        }
-        for (uintptr_t* it = beg; it < end; ++it) {
-            uint8_t* bld = reinterpret_cast<uint8_t*>(*it);
-            if (!bld) continue;
-            const uint8_t* desc = *reinterpret_cast<const uint8_t* const*>(bld + b.offBldDesc);
-            if (!desc) continue;
-            const int32_t btype = *reinterpret_cast<const int32_t*>(desc + b.offDescType);
-            if (btype != b.customsBuildingType) continue;
+        double* rub = reinterpret_cast<double*>(b.gameObj + b.offTreasuryRub);
+        *rub += amountRub;
+        return true;
+    } __except (EXCEPTION_EXECUTE_HANDLER) {
+        return false;
+    }
+}
 
-            uint8_t* stBeg = *reinterpret_cast<uint8_t* const*>(bld + b.offBldStoragesBegin);
-            uint8_t* stEnd = *reinterpret_cast<uint8_t* const*>(bld + b.offBldStoragesEnd);
-            if (!stBeg || !stEnd || stEnd <= stBeg) continue;
+// Pure-SEH helper: read live world-market sellRub prices for clothes & electronics and compute
+// confiscated goods value in RUB with the Western-origin Eastern-market scarcity premium.
+double sehComputeSeizedRubValue(const EngineBindings& b, uint32_t confiscatedCount) noexcept
+{
+    if (confiscatedCount == 0) {
+        return 0.0;
+    }
+    float clothesSellRub     = 750.0f;  // fallback RUB/t if resource_vector unavailable
+    float electronicsSellRub = 1600.0f; // fallback RUB/t if resource_vector unavailable
 
-            bool deposited = false;
-            for (uint8_t* st = stBeg; st < stEnd; st += b.storageStride) {
-                // Storage +0x00/+0x08: slot vector (16-byte slots: +0x00 Resource*, +0x08 float content)
-                uint8_t* slotBeg = *reinterpret_cast<uint8_t* const*>(st + 0x00);
-                uint8_t* slotEnd = *reinterpret_cast<uint8_t* const*>(st + 0x08);
-                if (!slotBeg || !slotEnd || slotEnd <= slotBeg) continue;
-
-                for (uint8_t* sl = slotBeg; sl < slotEnd; sl += 16) {
-                    const char* resName = *reinterpret_cast<const char* const*>(sl + 0x00);
-                    if (!resName) continue;
-                    float* content = reinterpret_cast<float*>(sl + 0x08);
-                    if (std::strcmp(resName, "clothes") == 0 && clothesTons > 0.0f) {
-                        *content += clothesTons;
-                        deposited = true;
-                    } else if ((std::strcmp(resName, "eletronics") == 0 ||
-                                std::strcmp(resName, "electronics") == 0) &&
-                               electronicsTons > 0.0f) {
-                        *content += electronicsTons;
-                        deposited = true;
+    if (b.resourceVecPtr && b.resStride >= 0x80) {
+        __try {
+            uint8_t* beg = *reinterpret_cast<uint8_t* const*>(b.resourceVecPtr + 0x00);
+            uint8_t* end = *reinterpret_cast<uint8_t* const*>(b.resourceVecPtr + 0x08);
+            if (beg && end && end > beg && static_cast<size_t>(end - beg) <= b.resStride * 256ULL) {
+                for (uint8_t* rec = beg; rec < end; rec += b.resStride) {
+                    const char* name = reinterpret_cast<const char*>(rec);
+                    if (std::strcmp(name, "clothes") == 0) {
+                        const float p = *reinterpret_cast<const float*>(rec + b.resSellRubOff);
+                        if (p > 0.0f && p < 1000000.0f) clothesSellRub = p;
+                    } else if (std::strcmp(name, "eletronics") == 0 ||
+                               std::strcmp(name, "electronics") == 0) {
+                        const float p = *reinterpret_cast<const float*>(rec + b.resSellRubOff);
+                        if (p > 0.0f && p < 1000000.0f) electronicsSellRub = p;
                     }
                 }
             }
-            if (deposited) {
-                return; // Deposited to first available Customs House
-            }
+        } __except (EXCEPTION_EXECUTE_HANDLER) {
         }
-    } __except (EXCEPTION_EXECUTE_HANDLER) {
     }
+
+    const double perParcelRub =
+        (0.002 * static_cast<double>(clothesSellRub) +
+         0.001 * static_cast<double>(electronicsSellRub)) *
+        static_cast<double>(kWesternEastPremium);
+    return perParcelRub * static_cast<double>(confiscatedCount);
 }
 
 } // namespace
@@ -424,6 +424,8 @@ struct SidecarHeader {
     float    lastMonthAvgLoyaltyDeltaPct;
     uint32_t cyclesExecuted;
     uint32_t entryCount;
+    double   cumulativeRub;
+    double   lastMonthRub;
 };
 struct SidecarEntry {
     uint64_t key;
@@ -471,12 +473,18 @@ bool RemittanceEngine::loadSidecar(const std::filesystem::path& saveDir) noexcep
     }
 
     SidecarHeader hdr{};
-    if (!in.read(reinterpret_cast<char*>(&hdr), sizeof(hdr))) {
+    // Support reading v1 headers (without cumulativeRub/lastMonthRub) as well as v2
+    const size_t v1Size = offsetof(SidecarHeader, cumulativeRub);
+    if (!in.read(reinterpret_cast<char*>(&hdr), v1Size)) {
         return false;
     }
-    if (hdr.magic != kSidecarMagic || hdr.version != kSidecarVersion || hdr.entryCount > kMaxSidecarEntries) {
+    if (hdr.magic != kSidecarMagic || (hdr.version != 1u && hdr.version != kSidecarVersion) ||
+        hdr.entryCount > kMaxSidecarEntries) {
         wrsr::log::warn("westpaket.bin invalid header/version in %ls", binPath.c_str());
         return false;
+    }
+    if (hdr.version >= 2u) {
+        in.read(reinterpret_cast<char*>(&hdr.cumulativeRub), sizeof(SidecarHeader) - v1Size);
     }
 
     std::lock_guard<std::mutex> lock(m_mutex);
@@ -492,6 +500,8 @@ bool RemittanceEngine::loadSidecar(const std::filesystem::path& saveDir) noexcep
     m_telemetry.lastProcessedMonthKey       = hdr.lastProcessedMonthKey;
     m_telemetry.cumulativeUsd               = hdr.cumulativeUsd;
     m_telemetry.lastMonthUsd                = hdr.lastMonthUsd;
+    m_telemetry.cumulativeRub               = hdr.cumulativeRub;
+    m_telemetry.lastMonthRub                = hdr.lastMonthRub;
     m_telemetry.lastMonthDelivered          = hdr.lastMonthDelivered;
     m_telemetry.lastMonthConfiscated        = hdr.lastMonthConfiscated;
     m_telemetry.lastMonthAvgLoyaltyDeltaPct = hdr.lastMonthAvgLoyaltyDeltaPct;
@@ -519,6 +529,8 @@ bool RemittanceEngine::saveSidecar(const std::filesystem::path& saveDir) noexcep
     hdr.lastProcessedMonthKey       = m_telemetry.lastProcessedMonthKey;
     hdr.cumulativeUsd               = m_telemetry.cumulativeUsd;
     hdr.lastMonthUsd                = m_telemetry.lastMonthUsd;
+    hdr.cumulativeRub               = m_telemetry.cumulativeRub;
+    hdr.lastMonthRub                = m_telemetry.lastMonthRub;
     hdr.lastMonthDelivered          = m_telemetry.lastMonthDelivered;
     hdr.lastMonthConfiscated        = m_telemetry.lastMonthConfiscated;
     hdr.lastMonthAvgLoyaltyDeltaPct = m_telemetry.lastMonthAvgLoyaltyDeltaPct;
@@ -721,11 +733,13 @@ void RemittanceEngine::executeMonthlyRolloverLocked(const EngineBindings& bindin
         sehCreditTreasuryUsd(bindings, monthUsd);
     }
 
-    // Mode 2: Convert seized parcels into small amounts of clothes & electronics at Customs House
+    // Mode 2: Convert seized Western parcels into Rubles at live market sellRub + 35% Western-to-East scarcity premium
+    double monthRub = 0.0;
     if (confiscatedCount > 0) {
-        const float seizedClothesTons     = static_cast<float>(confiscatedCount) * 0.002f;
-        const float seizedElectronicsTons = static_cast<float>(confiscatedCount) * 0.001f;
-        sehDepositToFirstCustomsHouse(bindings, seizedClothesTons, seizedElectronicsTons);
+        monthRub = sehComputeSeizedRubValue(bindings, confiscatedCount);
+        if (monthRub > 0.0) {
+            sehCreditTreasuryRub(bindings, monthRub);
+        }
     }
 
     m_lastMonthKey.store(monthKey, std::memory_order_release);
@@ -737,6 +751,8 @@ void RemittanceEngine::executeMonthlyRolloverLocked(const EngineBindings& bindin
                                             : 0.0f;
     m_telemetry.lastMonthUsd          = monthUsd;
     m_telemetry.cumulativeUsd        += monthUsd;
+    m_telemetry.lastMonthRub          = monthRub;
+    m_telemetry.cumulativeRub        += monthRub;
     m_telemetry.lastMonthDelivered    = deliveredCount;
     m_telemetry.lastMonthConfiscated  = confiscatedCount;
     m_telemetry.lastMonthAvgLoyaltyDeltaPct =

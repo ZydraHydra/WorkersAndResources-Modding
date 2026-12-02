@@ -38,6 +38,8 @@ struct RemittanceTelemetry {
     float    tiedPopulationPct{0.0f};
     double   lastMonthUsd{0.0};
     double   cumulativeUsd{0.0};
+    double   lastMonthRub{0.0};
+    double   cumulativeRub{0.0};
     uint32_t lastMonthDelivered{0};
     uint32_t lastMonthConfiscated{0};
     float    lastMonthAvgLoyaltyDeltaPct{0.0f};
@@ -51,10 +53,13 @@ struct RemittanceTelemetry {
 
 // Resolved runtime pointers into SOVIET64.exe (all validated before dereference)
 struct EngineBindings {
-    uint8_t* gameObj{nullptr};          // player_treasury (g_GameObj)
+    uint8_t* gameObj{nullptr};           // player_treasury (g_GameObj)
     uint8_t* personVecBeginPtr{nullptr}; // &std::vector<Person*>::begin
     uint8_t* personVecEndPtr{nullptr};   // &std::vector<Person*>::end
     uint8_t* buildingsVecPtr{nullptr};   // &std::vector<Building*> inside g_GameObj (optional)
+    uint8_t* resourceVecPtr{nullptr};    // ResourceVector* {begin, end, cap} (optional)
+    uint32_t resStride{0x380};           // sizeof(ResourceRecord) (0x380 on 1.2.x, 0x340 on 1.1.x)
+    uint32_t resSellRubOff{0x64};        // ResourceRecord::sellRub offset
 
     // Struct offsets inside g_GameObj (default 1.2.0.8 / 1.2.0.9)
     uint32_t offTreasuryUsd{0x5A8};

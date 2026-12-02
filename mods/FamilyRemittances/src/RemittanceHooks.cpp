@@ -207,6 +207,16 @@ void installAfterScan(const GrmlHostApi* host) noexcept
         g_bindings.offLedgerTourismUsd = static_cast<uint32_t>(tourismLedgerAddr - treasuryAddr);
     }
 
+    // Optional: resolve resource_vector & resource_stride (for Mode 2 live-market RUB conversion)
+    uintptr_t resVecAddr = 0;
+    if (host->ResolveNamedOffset("resource_vector", &resVecAddr) != 0 && resVecAddr != 0) {
+        g_bindings.resourceVecPtr = reinterpret_cast<uint8_t*>(resVecAddr);
+    }
+    uintptr_t resStrideVal = 0;
+    if (host->ResolveNamedOffset("resource_stride", &resStrideVal) != 0 && resStrideVal >= 0x80) {
+        g_bindings.resStride = static_cast<uint32_t>(resStrideVal);
+    }
+
     // Apply WRSR profile struct offsets if available
     GrmlWrsrOffsets wrsrOff{};
     wrsrOff.abi_version = GRML_API_VERSION;
@@ -215,6 +225,8 @@ void installAfterScan(const GrmlHostApi* host) noexcept
         if (wrsrOff.bld_desc_off != 0)          g_bindings.offBldDesc          = wrsrOff.bld_desc_off;
         if (wrsrOff.desc_type_off != 0)         g_bindings.offDescType         = wrsrOff.desc_type_off;
         if (wrsrOff.customs_building_type != 0) g_bindings.customsBuildingType = wrsrOff.customs_building_type;
+        if (wrsrOff.res_stride != 0)            g_bindings.resStride           = wrsrOff.res_stride;
+        if (wrsrOff.res_sell_rub_off != 0)      g_bindings.resSellRubOff       = wrsrOff.res_sell_rub_off;
     }
 
     // Adjust g_GameObj offsets for legacy 1.1.1.x builds if detected
@@ -287,6 +299,9 @@ bool installStandalone() noexcept
     const uint8_t* tourismSite = wrsr::pe::aobScanStr(
         scanBase, scanSize,
         "41 0F 28 C0 F3 0F 58 86 34 07 00 00 41 0F 5A C8 F3 0F 11 86 34 07 00 00 F2 41 0F 58 8D ?? ?? ?? ?? F2 41 0F 11 8D ?? ?? ?? ?? F3 0F 10 05 ?? ?? ?? ?? F3 41 0F 58 C0 F3 0F 11 05");
+    const uint8_t* resSite = wrsr::pe::aobScanStr(
+        scanBase, scanSize,
+        "48 C7 86 94 07 00 00 03 00 00 00 48 8D 0D ?? ?? ?? ?? E8 ?? ?? ?? ?? 49 3B C6 0F 84 ?? ?? ?? ?? 4C 63 86 98 07 00 00 49 8B C8 49 69 C0 ?? ?? 00 00 48 8B 15 ?? ?? ?? ??");
 
     if (!inGameSite || !treasurySite || !personSite || !dateSite) {
         wrsr::log::warn("Standalone AOB scan missing required sites (inGame=%p, treasury=%p, person=%p, date=%p)",
@@ -312,6 +327,13 @@ bool installStandalone() noexcept
         uint8_t* tourismAddr = resolveRip(tourismSite, 46, 50);
         if (tourismAddr > gameObj && (tourismAddr - gameObj) < 0x20000) {
             g_bindings.offLedgerTourismUsd = static_cast<uint32_t>(tourismAddr - gameObj);
+        }
+    }
+    if (resSite) {
+        g_bindings.resourceVecPtr = resolveRip(resSite, 14, 18);
+        const uint32_t stride     = *reinterpret_cast<const uint32_t*>(resSite + 45);
+        if (stride >= 0x80 && stride <= 0x1000) {
+            g_bindings.resStride = stride;
         }
     }
     if (dateDay > gameObj && (dateDay - gameObj) < 0x1000) {

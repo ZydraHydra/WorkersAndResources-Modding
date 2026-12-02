@@ -41,7 +41,7 @@ Both [b]Glorious Republic Mod Loader (GRML)[/b] and [b]TesmioLoader (v0.4.6+)[/b
 [*] Press [b]F9[/b] in-game to open [b]GRML Mod Settings[/b] -> [b]Westpaket[/b].
 [*] [b]Mode 0 — Open Intershop:[/b] 100% delivery, 1.25x USD skim, 1.25x loyalty decay.
 [*] [b]Mode 1 — Standard Monitoring (Default):[/b] 100% delivery, 1.0x USD skim, 1.0x loyalty decay.
-[*] [b]Mode 2 — Strict Confiscation:[/b] Seizes 40% of parcels (0 USD, -4% happiness, 0 decay) and routes seized goods to a Customs House.
+[*] [b]Mode 2 — Strict Confiscation:[/b] Seizes 40% of parcels (0 USD, -4% happiness, 0 decay) and auctions seized Western goods for [b]Rubles[/b] at live market prices (+35% Western scarcity premium).
 [/list]
 
 [h1]Save-Safe Sidecar Persistence[/h1][list]

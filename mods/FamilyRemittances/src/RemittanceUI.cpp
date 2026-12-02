@@ -25,7 +25,7 @@ RemittanceConfig      g_uiCfg{};
 const char* const kPolicyItems[3] = {
     "0 - Open Intershop (100% delivery, 1.25x USD, 1.25x decay)",
     "1 - Standard Monitoring (100% delivery, 1.0x USD, 1.0x decay)",
-    "2 - Strict Confiscation (seize parcels, 0 USD, -4% happy, +customs)"
+    "2 - Strict Confiscation (seize parcels, 0 USD, -4% happy, +RUB)"
 };
 
 void GRML_CALL renderWestpaketTab(const GrmlUiApi* ui, void* /*user_data*/)
@@ -109,6 +109,8 @@ void GRML_CALL renderWestpaketTab(const GrmlUiApi* ui, void* /*user_data*/)
                 tel.tiedCitizens, tel.totalLivingCitizens, tel.tiedPopulationPct);
             row("Last Month USD Harvested", "$%.2f", tel.lastMonthUsd);
             row("Cumulative USD Harvested", "$%.2f", tel.cumulativeUsd);
+            row("Last Month RUB (Seized +35%%)", "%.2f RUB", tel.lastMonthRub);
+            row("Cumulative RUB (Seized +35%%)", "%.2f RUB", tel.cumulativeRub);
             row("Last Month Parcels Delivered", "%u", tel.lastMonthDelivered);
             row("Last Month Parcels Confiscated", "%u", tel.lastMonthConfiscated);
             row("Avg Loyalty Delta (Tied)", "%+.2f%%", tel.lastMonthAvgLoyaltyDeltaPct);
@@ -197,10 +199,10 @@ void WRSR_OVERLAY_CALL onStandaloneFrame(void* /*userData*/)
 {
     const auto tel = RemittanceEngine::get().getTelemetrySnapshot();
     std::snprintf(g_telemetryText, sizeof(g_telemetryText),
-                  "Tied Citizens: %u / %u (%.1f%%) | Last Month USD: $%.2f | Cumulative USD: $%.2f\n"
+                  "Tied Citizens: %u / %u (%.1f%%) | Last Month: $%.2f USD / %.2f RUB | Total: $%.2f USD / %.2f RUB\n"
                   "Delivered: %u | Confiscated: %u | Avg Loyalty Delta: %+.2f%% | Date: %04d-%02d-%02d",
                   tel.tiedCitizens, tel.totalLivingCitizens, tel.tiedPopulationPct,
-                  tel.lastMonthUsd, tel.cumulativeUsd,
+                  tel.lastMonthUsd, tel.lastMonthRub, tel.cumulativeUsd, tel.cumulativeRub,
                   tel.lastMonthDelivered, tel.lastMonthConfiscated,
                   tel.lastMonthAvgLoyaltyDeltaPct,
                   tel.currentYear, tel.currentMonth, tel.currentDay);
