@@ -55,7 +55,7 @@ WorkersAndResources-Modding/
 │   ├── TECH_SERVICE_REVERSE_ENGINEERING.md
 │   ├── BAY_ACCESS_REVERSE_ENGINEERING.md
 │   └── ADDING_A_MOD.md
-└── references/              # Gitignored local reference clones (RML, TesmioLoader, etc.)
+└── references/              # Gitignored local reference clones & docs (GRML docs in references/grml/docs/, RML, TesmioLoader)
 ```
 
 ## Prerequisites (Windows x64)

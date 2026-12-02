@@ -12,6 +12,10 @@ Read [CONTRIBUTING.md](CONTRIBUTING.md), [docs/ADDING_A_MOD.md](docs/ADDING_A_MO
    - **Under Legacy RML / TesmioLoader:** When `GrmlPluginInit` is not called, plugins fall back cleanly to our standalone `src/overlay/` (`Local\WRSR_ModOverlay_<PID>`) implementation.
 3. **Hooking & Performance Standards:**
    - Follow [docs/HOOKING_AND_PERFORMANCE_RULES.md](docs/HOOKING_AND_PERFORMANCE_RULES.md) for all simulation, rendering, and file hooks (zero-alloc/lock-free hot paths, `/MT` static CRT, wide paths, SEH guards).
+4. **Central Offset Registry & GRML Docs:**
+   - Check `references/grml/docs/` (or `../GloriousRepublicModLoader/docs/` — `OFFSET_CATALOG.md`, `PLUGIN_SDK.md`, `DECLARATIVE_UI_SCHEMA.md`) before adding new signatures or offsets.
+   - Any newly discovered shared engine offsets/signatures should be added to `../GloriousRepublicModLoader/config/grml_offsets.ini` (keeping `grml_api.h` frozen/clean unless a new cross-mod ABI field is truly needed), and kept with a fallback in `mods/<Mod>/config/offsets.ini` for RML/TesmioLoader compatibility.
+   - Always populate `supportedGameVersions` (e.g. `["1.2.0.9", "1.2.0.8"]`) in both `<Mod>.grml.json` and `<Mod>.rml.json` so GRML does not emit an undeclared-version warning.
 
 ## Build, Test, and Publishing Rules
 

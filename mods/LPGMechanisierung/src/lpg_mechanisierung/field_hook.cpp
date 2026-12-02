@@ -264,6 +264,19 @@ void installAfterScan(const GrmlHostApi* host) noexcept
     g_inGameFlag               = reinterpret_cast<const volatile uint8_t*>(inGameAddr);
     g_bindings.buildingsVecPtr = reinterpret_cast<uint8_t*>(bldVecAddr);
 
+    const char* gameVer = nullptr;
+    if (host->GetGameInfo)
+    {
+        GrmlGameInfo gi{};
+        gi.abi_version = GRML_API_VERSION;
+        gi.struct_size = sizeof(GrmlGameInfo);
+        if (host->GetGameInfo(&gi) != 0)
+        {
+            gameVer = gi.game_version;
+        }
+    }
+    loadModSpecificOffsets(gameVer);
+
     if (host->wrsr && host->wrsr->GetOffsets)
     {
         GrmlWrsrOffsets wrsrOff{};
@@ -277,19 +290,6 @@ void installAfterScan(const GrmlHostApi* host) noexcept
                 g_bindings.offDescType = wrsrOff.desc_type_off;
         }
     }
-
-    const char* gameVer = nullptr;
-    if (host->GetGameInfo)
-    {
-        GrmlGameInfo gi{};
-        gi.abi_version = GRML_API_VERSION;
-        gi.struct_size = sizeof(GrmlGameInfo);
-        if (host->GetGameInfo(&gi) != 0)
-        {
-            gameVer = gi.game_version;
-        }
-    }
-    loadModSpecificOffsets(gameVer);
 
     g_simStepTarget = reinterpret_cast<void*>(simStepAddr);
     if (host->hooks->CreateHook("zydrahydra.lpg_mechanisierung",
