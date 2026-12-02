@@ -14,7 +14,7 @@ Both [**Glorious Republic Mod Loader (GRML)**](https://steamcommunity.com/shared
 
 ### Option A — Glorious Republic Mod Loader (GRML, Recommended)
 
-1. Subscribe to **Westpaket (`FamilyRemittances`)** on the Steam Workshop or download the release zip from [GitHub Releases](https://github.com/ZydraHydra/WorkersAndResources-Modding/releases).
+1. Subscribe to [**Westpaket (`FamilyRemittances`)**](https://steamcommunity.com/sharedfiles/filedetails/?id=3849443768) on the Steam Workshop or download the release zip from [GitHub Releases](https://github.com/ZydraHydra/WorkersAndResources-Modding/releases).
 2. Subscribe to [**Glorious Republic Mod Loader (GRML)**](https://steamcommunity.com/sharedfiles/filedetails/?id=3846999477) ([GitHub](https://github.com/ZydraHydra/GloriousRepublicModLoader)).
 3. Run **`GloriousRepublicModLoader.exe`** from:
    ```text
@@ -25,7 +25,7 @@ Both [**Glorious Republic Mod Loader (GRML)**](https://steamcommunity.com/shared
 
 ### Option B — TesmioLoader / RML (`v0.4.6+`, Alternative)
 
-1. Subscribe to **Westpaket (`FamilyRemittances`)** on the Steam Workshop (or extract the release zip).
+1. Subscribe to [**Westpaket (`FamilyRemittances`)**](https://steamcommunity.com/sharedfiles/filedetails/?id=3849443768) on the Steam Workshop (or extract the release zip).
 2. Download and extract [**TesmioLoader**](https://github.com/MaxLegend/TesmioLoader/releases) ([Docs](https://maxlegend.github.io/TesmioLoaderDocs/#/getting-started)) into your WRSR game directory.
 3. Run **`tesmiolauncher.exe`** — tick **Westpaket**, launch the game, and press **`F9`** in-game!
 
