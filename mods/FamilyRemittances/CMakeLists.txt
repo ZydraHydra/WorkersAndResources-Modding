@@ -3,6 +3,7 @@ add_library(FamilyRemittances SHARED
     src/RemittanceEngine.cpp
     src/RemittanceHooks.cpp
     src/RemittanceUI.cpp
+    "${CMAKE_SOURCE_DIR}/src/overlay/mod_overlay.cpp"
 )
 
 set_target_properties(FamilyRemittances PROPERTIES
@@ -13,11 +14,17 @@ set_target_properties(FamilyRemittances PROPERTIES
 
 target_include_directories(FamilyRemittances PRIVATE
     "${CMAKE_CURRENT_SOURCE_DIR}/src"
+    "${CMAKE_SOURCE_DIR}/src/overlay"
 )
 
 target_link_libraries(FamilyRemittances PRIVATE
     wrsr_common
+    minhook_lib
+    imgui_lib
     mini_lib
+    d3d11
+    dxgi
+    d3dcompiler
 )
 
 target_compile_definitions(FamilyRemittances PRIVATE
@@ -26,6 +33,7 @@ target_compile_definitions(FamilyRemittances PRIVATE
     _CRT_SECURE_NO_WARNINGS
     UNICODE
     _UNICODE
+    WRSR_CUSTOM_GRML_PLUGIN_INIT
 )
 
 wrsr_configure_mod_version(FamilyRemittances "${CMAKE_CURRENT_SOURCE_DIR}")

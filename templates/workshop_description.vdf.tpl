@@ -43,5 +43,9 @@ Both [b]Glorious Republic Mod Loader (GRML)[/b] and [b]TesmioLoader (v0.4.6+)[/b
 
 {COMPANION_MODS_SECTION}{CHANGELOG_SECTION}"
     "language"        "english"
+    "tags"
+    {
+        "0"               "Script"
+    }
     "changenote"      "{CHANGENOTE}"
 }

@@ -22,6 +22,9 @@ void queuePatternScans(const GrmlHostApi* host) noexcept;
 // Called inside GrmlPostScanFn after all patterns & named offsets are ready.
 void installAfterScan(const GrmlHostApi* host) noexcept;
 
+// Called under legacy RML / TesmioLoader when GrmlPluginInit is not invoked.
+bool installStandalone() noexcept;
+
 // Cleanly disables/removes hooks on unload.
 void uninstall(const GrmlHostApi* host) noexcept;
 

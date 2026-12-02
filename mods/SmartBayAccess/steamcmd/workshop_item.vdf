@@ -63,5 +63,9 @@ Both [b]Glorious Republic Mod Loader (GRML)[/b] and [b]TesmioLoader (v0.4.6+)[/b
 [*] [url=https://steamcommunity.com/sharedfiles/filedetails/?id=3845533384][b]TradePriceLimits[/b][/url] - Set min-sell / max-buy price limits on Distribution Office border transfers ([b]F8[/b]).
 [/list]{CHANGELOG_SECTION}"
     "language"        "english"
+    "tags"
+    {
+        "0"               "Script"
+    }
     "changenote"      "{CHANGENOTE}"
 }

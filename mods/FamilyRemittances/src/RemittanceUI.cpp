@@ -10,13 +10,17 @@
 #include <filesystem>
 
 #include "grml_api.h"
+#include "mod_overlay.h"
 
 namespace westpaket::ui {
 
 namespace {
 
 std::filesystem::path g_iniPath;
-char                  g_feedback[192] = "Adjust policy or sliders; click Save to INI to persist.";
+char                  g_feedback[192]       = "Adjust policy or sliders; click Save to INI to persist.";
+char                  g_policyStatus[128]   = "Policy: 1 - Standard Monitoring";
+char                  g_telemetryText[512]  = "Waiting for monthly remittance cycle...";
+RemittanceConfig      g_uiCfg{};
 
 const char* const kPolicyItems[3] = {
     "0 - Open Intershop (100% delivery, 1.25x USD, 1.25x decay)",
@@ -148,6 +152,159 @@ void registerTab(const GrmlHostApi* host, const std::filesystem::path& iniPath) 
     if (tabId >= 0 && host->ui->SetTabMainMenuAvailable) {
         host->ui->SetTabMainMenuAvailable(tabId, 1);
     }
+}
+
+namespace {
+
+void syncPolicyLabel() noexcept
+{
+    const int32_t m = g_uiCfg.policyMode;
+    std::snprintf(g_policyStatus, sizeof(g_policyStatus), "Active Policy: %s",
+                  (m >= 0 && m <= 2) ? kPolicyItems[m] : "Unknown");
+}
+
+void WRSR_OVERLAY_CALL onStandaloneSliderChanged(void* /*userData*/)
+{
+    RemittanceEngine::get().setConfig(g_uiCfg);
+}
+
+void WRSR_OVERLAY_CALL onStandalonePolicyClicked(void* userData)
+{
+    g_uiCfg.policyMode = static_cast<int32_t>(reinterpret_cast<intptr_t>(userData));
+    RemittanceEngine::get().setConfig(g_uiCfg);
+    syncPolicyLabel();
+}
+
+void WRSR_OVERLAY_CALL onStandaloneSave(void* /*userData*/)
+{
+    if (!g_iniPath.empty() && RemittanceEngine::get().saveIni(g_iniPath)) {
+        std::snprintf(g_feedback, sizeof(g_feedback), "Saved settings to FamilyRemittances.ini.");
+    } else {
+        std::snprintf(g_feedback, sizeof(g_feedback), "ERROR: Failed to write FamilyRemittances.ini.");
+    }
+}
+
+void WRSR_OVERLAY_CALL onStandaloneTrigger(void* /*userData*/)
+{
+    if (hooks::triggerManualCycle()) {
+        std::snprintf(g_feedback, sizeof(g_feedback), "Executed manual monthly remittance cycle.");
+    } else {
+        std::snprintf(g_feedback, sizeof(g_feedback), "Load into an active republic first.");
+    }
+}
+
+void WRSR_OVERLAY_CALL onStandaloneFrame(void* /*userData*/)
+{
+    const auto tel = RemittanceEngine::get().getTelemetrySnapshot();
+    std::snprintf(g_telemetryText, sizeof(g_telemetryText),
+                  "Tied Citizens: %u / %u (%.1f%%) | Last Month USD: $%.2f | Cumulative USD: $%.2f\n"
+                  "Delivered: %u | Confiscated: %u | Avg Loyalty Delta: %+.2f%% | Date: %04d-%02d-%02d",
+                  tel.tiedCitizens, tel.totalLivingCitizens, tel.tiedPopulationPct,
+                  tel.lastMonthUsd, tel.cumulativeUsd,
+                  tel.lastMonthDelivered, tel.lastMonthConfiscated,
+                  tel.lastMonthAvgLoyaltyDeltaPct,
+                  tel.currentYear, tel.currentMonth, tel.currentDay);
+}
+
+} // namespace
+
+void registerStandaloneTab(const std::filesystem::path& iniPath) noexcept
+{
+    g_iniPath = iniPath;
+    g_uiCfg   = RemittanceEngine::get().getConfigSnapshot();
+    syncPolicyLabel();
+
+    if (!ModOverlay_Initialize()) {
+        return;
+    }
+
+    ModTabDesc tab{};
+    tab.struct_size = sizeof(ModTabDesc);
+    tab.tab_id      = "familyremittances";
+    tab.title       = "Westpaket";
+    tab.on_save     = &onStandaloneSave;
+    tab.user_data   = nullptr;
+
+    const int32_t tabId = RegisterModTab(&tab);
+    if (tabId < 0) {
+        return;
+    }
+    SetTabMainMenuAvailable(tabId, 1);
+    SetTabFrameCallback(tabId, &onStandaloneFrame, nullptr);
+
+    ModLabelDesc statusLbl{};
+    statusLbl.struct_size = sizeof(ModLabelDesc);
+    statusLbl.text        = hooks::statusText();
+    statusLbl.rgba_color  = (hooks::status() == hooks::HookStatus::Active) ? 0xA6D973FFu : 0xE67373FFu;
+    AddLabel(tabId, &statusLbl);
+
+    ModLabelDesc policyLbl{};
+    policyLbl.struct_size      = sizeof(ModLabelDesc);
+    policyLbl.text             = g_policyStatus;
+    policyLbl.separator_before = 1;
+    policyLbl.rgba_color       = 0xE6C873FFu;
+    AddLabel(tabId, &policyLbl);
+
+    struct PolicyBtn { const char* label; intptr_t mode; uint8_t sameLine; };
+    static constexpr PolicyBtn kBtns[] = {
+        { "Open Intershop",      0, 0 },
+        { "Standard Monitoring", 1, 1 },
+        { "Strict Confiscation", 2, 1 },
+    };
+    for (const auto& b : kBtns) {
+        ModButtonDesc btn{};
+        btn.struct_size = sizeof(ModButtonDesc);
+        btn.label       = b.label;
+        btn.same_line   = b.sameLine;
+        btn.on_click    = &onStandalonePolicyClicked;
+        btn.user_data   = reinterpret_cast<void*>(b.mode);
+        AddButton(tabId, &btn);
+    }
+
+    auto addSlider = [&](const char* label, float* ptr, float mn, float mx, const char* fmt) {
+        ModFloatSliderDesc s{};
+        s.struct_size = sizeof(ModFloatSliderDesc);
+        s.label       = label;
+        s.value       = ptr;
+        s.min_value   = mn;
+        s.max_value   = mx;
+        s.format      = fmt;
+        s.on_change   = &onStandaloneSliderChanged;
+        AddFloatSlider(tabId, &s);
+    };
+    addSlider("Initial Ties %", &g_uiCfg.initialTiesPct, 0.0f, 100.0f, "%.1f%%");
+    addSlider("Generational Retention %", &g_uiCfg.generationalRetentionPct, 0.0f, 100.0f, "%.1f%%");
+    addSlider("USD Skim / Month", &g_uiCfg.usdPerHouseholdMonth, 0.0f, 50.0f, "$%.2f");
+    addSlider("Consumer Relief %", &g_uiCfg.consumerReliefPct, 0.0f, 100.0f, "%.1f%%");
+    addSlider("Loyalty Decay % / Month", &g_uiCfg.loyaltyDecayPct, 0.0f, 10.0f, "%.2f%%");
+    addSlider("Confiscation Rate % (Mode 2)", &g_uiCfg.confiscationRatePct, 0.0f, 100.0f, "%.1f%%");
+
+    ModLabelDesc telLbl{};
+    telLbl.struct_size      = sizeof(ModLabelDesc);
+    telLbl.text             = g_telemetryText;
+    telLbl.separator_before = 1;
+    telLbl.rgba_color       = 0xE6C873FFu;
+    AddLabel(tabId, &telLbl);
+
+    ModButtonDesc saveBtn{};
+    saveBtn.struct_size = sizeof(ModButtonDesc);
+    saveBtn.label       = "Save to INI";
+    saveBtn.same_line   = 0;
+    saveBtn.on_click    = &onStandaloneSave;
+    AddButton(tabId, &saveBtn);
+
+    ModButtonDesc trigBtn{};
+    trigBtn.struct_size = sizeof(ModButtonDesc);
+    trigBtn.label       = "Trigger Monthly Remittance Cycle";
+    trigBtn.same_line   = 1;
+    trigBtn.on_click    = &onStandaloneTrigger;
+    AddButton(tabId, &trigBtn);
+
+    ModLabelDesc fbLbl{};
+    fbLbl.struct_size = sizeof(ModLabelDesc);
+    fbLbl.text        = g_feedback;
+    fbLbl.rgba_color  = 0xAAA28AFFu;
+    AddLabel(tabId, &fbLbl);
 }
 
 } // namespace westpaket::ui

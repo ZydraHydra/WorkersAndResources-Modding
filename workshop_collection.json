@@ -9,7 +9,7 @@
                       "mod":  "AdaptiveSimSpeed",
                       "workshopTitle":  "WRSR Tweaks: Adaptive Sim Speed (Smooth Fast-Forward)",
                       "publishedFileId":  "3846322975",
-                      "version":  "1.0.11",
+                      "version":  "1.0.12",
                       "workshopUrl":  "https://steamcommunity.com/sharedfiles/filedetails/?id=3846322975",
                       "summary":  "Native x64 C++20 plugin for **Workers \u0026 Resources: Soviet Republic** (`SOVIET64.exe`) that turns Fast Forward (`\u003e\u003e`) into a hardware-adaptive fast-forward (up to `15.0x`) via the shared **`F9`** multi-mod overlay (`WRSR Tweaks [F9]`), scaling simulation speed dynamically to your available CPU/GPU headroom without tanking FPS in late-game cities."
                   },
@@ -25,15 +25,31 @@
                       "mod":  "CustomsSpeedControl",
                       "workshopTitle":  "WRSR Tweaks: Customs Loading Speed (0.25x–100x)",
                       "publishedFileId":  "3845944617",
-                      "version":  "1.0.16",
+                      "version":  "1.0.17",
                       "workshopUrl":  "https://steamcommunity.com/sharedfiles/filedetails/?id=3845944617",
                       "summary":  "Native x64 C++20 plugin for **Workers \u0026 Resources: Soviet Republic** (`SOVIET64.exe`) that scales **Customs House (`$TYPE_CUSTOMHOUSE`)** cargo **Load** and **Unload** speeds at runtime (`0.25x` – `100.0x`) via the shared **`F9`** multi-mod overlay (`WRSR Tweaks [F9]`), while leaving domestic stations, warehouses, and factories untouched."
+                  },
+                  {
+                      "mod":  "FamilyRemittances",
+                      "workshopTitle":  "WRSR Tweaks: Westpaket (Family Remittances \u0026 Intershop)",
+                      "publishedFileId":  "",
+                      "version":  "1.0.9",
+                      "workshopUrl":  "",
+                      "summary":  "Native x64 C++20 plugin for **Workers \u0026 Resources: Soviet Republic** (`SOVIET64.exe` `1.2.0.8` / `1.2.0.9`) modeling the Cold War East German (*DDR*) dynamic of Western family parcels (*Westpakete*) and *Intershop* / *Genex* hard-currency (*Valuta*) remittances via the **`F9`** overlay (`Westpaket` tab)."
+                  },
+                  {
+                      "mod":  "GRMLUIOverhaul",
+                      "workshopTitle":  "GRML UI Overhaul — Dark Gold Industrial Reskin",
+                      "publishedFileId":  "0",
+                      "version":  "1.0.18",
+                      "workshopUrl":  "",
+                      "summary":  "Reskins the in-game UI widgets of **Workers \u0026 Resources: Soviet Republic** (`SOVIET64.exe`) with the **Glorious Republic Mod Loader\u0027s dark-gold industrial aesthetic** — the same palette used by the GRML launcher and F9 overlay."
                   },
                   {
                       "mod":  "MediaRedirector",
                       "workshopTitle":  "WRSR Tweaks: Media Redirector (Non-Destructive VFS)",
                       "publishedFileId":  "3846470422",
-                      "version":  "1.0.10",
+                      "version":  "1.0.11",
                       "workshopUrl":  "https://steamcommunity.com/sharedfiles/filedetails/?id=3846470422",
                       "summary":  "Non-destructive Virtual File System (VFS) path redirector for **Workers \u0026 Resources: Soviet Republic** (`SOVIET64.exe`) that transparently redirects read-only file opens and attribute checks targeting `media_soviet\\...` to override packs on disk—allowing players to stack local and Steam Workshop base-file replacement mods with priority ordering and conflict detection via the **`F9`** overlay, without ever overwriting original game files in `media_soviet\\`."
                   },
@@ -65,7 +81,7 @@
                       "mod":  "TradePriceLimits",
                       "workshopTitle":  "WRSR Tweaks: Customs Price Limits (Buy \u0026 Sell)",
                       "publishedFileId":  "3845533384",
-                      "version":  "1.0.26",
+                      "version":  "1.0.27",
                       "workshopUrl":  "https://steamcommunity.com/sharedfiles/filedetails/?id=3845533384",
                       "summary":  "Native x64 C++20 plugin for **Workers \u0026 Resources: Soviet Republic** (`SOVIET64.exe`) that stops Distribution Offices (`Road` and `Rail`) from dispatching new imports above your **Max Buy** cap or new exports below your **Min Sell** floor at Customs Houses."
                   }

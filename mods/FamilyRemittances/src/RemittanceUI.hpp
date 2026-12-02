@@ -10,5 +10,6 @@ struct GrmlHostApi;
 namespace westpaket::ui {
 
 void registerTab(const GrmlHostApi* host, const std::filesystem::path& iniPath) noexcept;
+void registerStandaloneTab(const std::filesystem::path& iniPath) noexcept;
 
 } // namespace westpaket::ui

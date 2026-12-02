@@ -12,6 +12,7 @@
 #include <string>
 
 #include "grml_api.h"
+#include "mod_overlay.h"
 #include "wrsr/game_signatures.hpp"
 #include "wrsr/loader_abi.hpp"
 #include "wrsr/logger.hpp"
@@ -27,6 +28,7 @@
 namespace {
 
 std::atomic<const GrmlHostApi*> g_grmlHost{nullptr};
+std::atomic<bool>               g_workerStarted{false};
 std::filesystem::path           g_iniPath;
 
 std::filesystem::path getSelfModuleDir() noexcept
@@ -75,6 +77,39 @@ void GRML_CALL onSaveWrite(const wchar_t* save_dir, void* /*user_data*/)
     }
 }
 
+DWORD WINAPI standaloneWorkerThread(LPVOID)
+{
+    // Wait briefly so GRML's GrmlPluginInit (if present) attaches first.
+    ModOverlay_WaitForHostReady(500);
+    if (g_grmlHost.load(std::memory_order_acquire) != nullptr) {
+        return 0; // Hosted by GRML; GrmlPluginInit handles hooks & UI.
+    }
+
+    const std::filesystem::path dllDir  = getSelfModuleDir();
+    const std::filesystem::path iniPath = dllDir / L"FamilyRemittances.ini";
+    g_iniPath                           = iniPath;
+
+    if (!westpaket::RemittanceEngine::get().loadIni(iniPath)) {
+        westpaket::RemittanceEngine::get().saveIni(iniPath);
+    }
+
+    westpaket::hooks::installStandalone();
+    westpaket::ui::registerStandaloneTab(iniPath);
+
+    wrsr::log::info("Westpaket v%s initialized in standalone mode (RML/TesmioLoader)", WRSR_MOD_VERSION);
+    return 0;
+}
+
+void ensureStandaloneWorkerStarted() noexcept
+{
+    if (!g_workerStarted.exchange(true, std::memory_order_acq_rel)) {
+        HANDLE hThread = CreateThread(nullptr, 0, standaloneWorkerThread, nullptr, 0, nullptr);
+        if (hThread) {
+            CloseHandle(hThread);
+        }
+    }
+}
+
 } // namespace
 
 // ============================================================================
@@ -86,6 +121,7 @@ BOOL WINAPI DllMain(HINSTANCE hDll, DWORD reason, LPVOID /*reserved*/)
         DisableThreadLibraryCalls(hDll);
         wrsr::log::init(L"FamilyRemittances.log");
         wrsr::log::info("FamilyRemittances (Westpaket) v%s loaded", WRSR_MOD_VERSION);
+        ensureStandaloneWorkerStarted();
     } else if (reason == DLL_PROCESS_DETACH) {
         westpaket::hooks::uninstall(g_grmlHost.load(std::memory_order_acquire));
     }
@@ -171,9 +207,10 @@ WRSR_ABI_EXPORT int WRSR_ABI_CALL RmlPluginQuery(
 WRSR_ABI_EXPORT int WRSR_ABI_CALL RmlPluginLoad(const wrsr::abi::RmlHostApi* host)
 {
     if (host && host->log) {
-        host->log(host->plugin_context, wrsr::abi::RML_LOG_WARN,
-                  "FamilyRemittances (Westpaket) requires Glorious Republic Mod Loader (GRML) v2+");
+        host->log(host->plugin_context, wrsr::abi::RML_LOG_INFO,
+                  "FamilyRemittances (Westpaket): RmlPluginLoad initialized");
     }
+    ensureStandaloneWorkerStarted();
     return 1;
 }
 
@@ -191,8 +228,9 @@ WRSR_ABI_EXPORT int TsmPluginInit(const wrsr::abi::TsmHost* host, wrsr::abi::Tsm
         info->version = WRSR_MOD_VERSION;
     }
     if (host && host->log) {
-        host->log("FamilyRemittances (Westpaket) requires GRML v2+");
+        host->log("FamilyRemittances (Westpaket) TsmPluginInit (host API %u)", host->apiVersion);
     }
+    ensureStandaloneWorkerStarted();
     return 0;
 }
 

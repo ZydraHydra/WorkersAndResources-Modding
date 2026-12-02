@@ -63,5 +63,9 @@ See the [url=https://github.com/ZydraHydra/WorkersAndResources-Modding/blob/main
 [*] [url=https://steamcommunity.com/sharedfiles/filedetails/?id=3845944617][b]CustomsSpeedControl[/b][/url] - Scale Customs House cargo Load & Unload speeds live via [b]F9[/b].
 [/list]{CHANGELOG_SECTION}"
     "language"        "english"
+    "tags"
+    {
+        "0"               "Script"
+    }
     "changenote"      "{CHANGENOTE}"
 }

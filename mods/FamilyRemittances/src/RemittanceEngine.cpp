@@ -192,7 +192,7 @@ void sehApplyConfiscatedParcel(uint8_t* person,
     }
 }
 
-// Pure-SEH helper: credit USD to Republic treasury.
+// Pure-SEH helper: credit USD to Republic treasury and economy statistics ledger.
 bool sehCreditTreasuryUsd(const EngineBindings& b, double amountUsd) noexcept
 {
     if (!b.gameObj || amountUsd == 0.0) {
@@ -201,6 +201,10 @@ bool sehCreditTreasuryUsd(const EngineBindings& b, double amountUsd) noexcept
     __try {
         double* usd = reinterpret_cast<double*>(b.gameObj + b.offTreasuryUsd);
         *usd += amountUsd;
+        if (b.offLedgerTourismUsd != 0) {
+            float* ledgerUsd = reinterpret_cast<float*>(b.gameObj + b.offLedgerTourismUsd);
+            *ledgerUsd += static_cast<float>(amountUsd);
+        }
         return true;
     } __except (EXCEPTION_EXECUTE_HANDLER) {
         return false;
@@ -426,15 +430,41 @@ struct SidecarEntry {
     uint8_t  hasWesternTies;
 };
 #pragma pack(pop)
+
+// Resolves the sidecar path under %LOCALAPPDATA%\GRML\mod_data\familyremittances\<saveName>\westpaket.bin
+// so vanilla save folders and .zip archives inside media_soviet\save\ are NEVER modified.
+std::filesystem::path resolveSidecarPath(const std::filesystem::path& saveDir, bool createDir) noexcept
+{
+    if (saveDir.empty()) {
+        return {};
+    }
+    wchar_t localAppData[MAX_PATH * 2]{};
+    const DWORD len = GetEnvironmentVariableW(L"LOCALAPPDATA", localAppData,
+                                              static_cast<DWORD>(std::size(localAppData)));
+    if (len == 0 || len >= std::size(localAppData)) {
+        return {};
+    }
+    const std::filesystem::path saveName = saveDir.filename();
+    if (saveName.empty()) {
+        return {};
+    }
+    const std::filesystem::path sidecarDir =
+        std::filesystem::path(localAppData) / L"GRML" / L"mod_data" / L"familyremittances" / saveName;
+    if (createDir) {
+        std::error_code ec;
+        std::filesystem::create_directories(sidecarDir, ec);
+    }
+    return sidecarDir / L"westpaket.bin";
+}
 } // namespace
 
 bool RemittanceEngine::loadSidecar(const std::filesystem::path& saveDir) noexcept
 {
     resetForNewSession();
-    if (saveDir.empty()) {
+    const std::filesystem::path binPath = resolveSidecarPath(saveDir, false);
+    if (binPath.empty()) {
         return false;
     }
-    const std::filesystem::path binPath = saveDir / L"westpaket.bin";
     std::ifstream in(binPath, std::ios::binary);
     if (!in.is_open()) {
         return false; // Fresh save without westpaket.bin yet
@@ -475,11 +505,12 @@ bool RemittanceEngine::loadSidecar(const std::filesystem::path& saveDir) noexcep
 
 bool RemittanceEngine::saveSidecar(const std::filesystem::path& saveDir) noexcept
 {
-    if (saveDir.empty()) {
+    const std::filesystem::path binPath = resolveSidecarPath(saveDir, true);
+    if (binPath.empty()) {
         return false;
     }
-    const std::filesystem::path binPath = saveDir / L"westpaket.bin";
-    const std::filesystem::path tmpPath = saveDir / L"westpaket.bin.tmp";
+    std::filesystem::path tmpPath = binPath;
+    tmpPath += L".tmp";
 
     std::lock_guard<std::mutex> lock(m_mutex);
     SidecarHeader hdr{};

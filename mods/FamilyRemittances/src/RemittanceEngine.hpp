@@ -57,10 +57,11 @@ struct EngineBindings {
     uint8_t* buildingsVecPtr{nullptr};   // &std::vector<Building*> inside g_GameObj (optional)
 
     // Struct offsets inside g_GameObj (default 1.2.0.8 / 1.2.0.9)
-    uint32_t offTreasuryRub{0x5A8};
-    uint32_t offTreasuryUsd{0x5B0};
+    uint32_t offTreasuryUsd{0x5A8};
+    uint32_t offTreasuryRub{0x5B0};
     uint32_t offDayOfYear{0x5B8};
     uint32_t offYear{0x5BC};
+    uint32_t offLedgerTourismUsd{0x11788}; // float "Spending by western tourists" USD (0xA306A8 on 1.2.0.9)
 
     // Person (0x750 bytes) offsets
     uint32_t offPersonBuilding{0x20};

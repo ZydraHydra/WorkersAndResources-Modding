@@ -58,5 +58,9 @@ Both [b]Glorious Republic Mod Loader (GRML)[/b] and [b]TesmioLoader (v0.4.6+)[/b
 [*] [url=https://steamcommunity.com/sharedfiles/filedetails/?id=3845533384][b]TradePriceLimits[/b][/url] - Stop Distribution Offices from dispatching imports above your [b]Max Buy[/b] cap or exports below your [b]Min Sell[/b] floor ([b]RUB[/b] & [b]USD[/b], Fixed or Base % inflation-resilient) via the [b]F8[/b] overlay. Works cleanly alongside CustomsSpeedControl!
 [/list]{CHANGELOG_SECTION}"
     "language"        "english"
+    "tags"
+    {
+        "0"               "Script"
+    }
     "changenote"      "{CHANGENOTE}"
 }

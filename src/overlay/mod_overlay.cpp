@@ -1252,6 +1252,7 @@ bool ensureHubConnected()
 
 } // namespace
 
+#ifndef WRSR_CUSTOM_GRML_PLUGIN_INIT
 GRML_EXPORT void GRML_CALL GrmlPluginInit(const GrmlHostApi* host)
 {
     if (!host || host->abi_version < 1 || host->struct_size < sizeof(GrmlHostApi) || !host->ui) {
@@ -1276,6 +1277,7 @@ GRML_EXPORT void GRML_CALL GrmlPluginInit(const GrmlHostApi* host)
         host->Log(GRML_LOG_INFO, "OverlayAdapter", "GrmlPluginInit attached — docking F9 UI & telemetry into GRML");
     }
 }
+#endif
 
 extern "C" {
 
