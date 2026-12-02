@@ -3,6 +3,8 @@
 // ============================================================================
 #include "sim_speed_hook.hpp"
 
+#include "mod_overlay.h"
+
 #include <windows.h>
 #include <MinHook.h>
 
@@ -95,6 +97,7 @@ void maybeUpdateTelemetry(int64_t nowQpc, float frameMs, float activeMult, float
 
 void __fastcall detourPreSimUpdate(void* gameObject)
 {
+    WRSR_PROFILE_HOOK("AdaptiveSimSpeed::PreSimUpdate");
     LARGE_INTEGER nowQpc{};
     QueryPerformanceCounter(&nowQpc);
 

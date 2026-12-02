@@ -9,7 +9,7 @@
                       "mod":  "AdaptiveSimSpeed",
                       "workshopTitle":  "WRSR Tweaks: Adaptive Sim Speed (Smooth Fast-Forward)",
                       "publishedFileId":  "3846322975",
-                      "version":  "1.0.14",
+                      "version":  "1.1.14",
                       "workshopUrl":  "https://steamcommunity.com/sharedfiles/filedetails/?id=3846322975",
                       "summary":  "Native x64 C++20 plugin for **Workers \u0026 Resources: Soviet Republic** (`SOVIET64.exe`) that turns Fast Forward (`\u003e\u003e`) into a hardware-adaptive fast-forward (up to `15.0x`) via the shared **`F9`** multi-mod overlay (`WRSR Tweaks [F9]`), scaling simulation speed dynamically to your available CPU/GPU headroom without tanking FPS in late-game cities."
                   },
@@ -33,7 +33,7 @@
                       "mod":  "FamilyRemittances",
                       "workshopTitle":  "WRSR Tweaks: Westpaket (Family Remittances \u0026 Intershop)",
                       "publishedFileId":  "3849443768",
-                      "version":  "1.0.12",
+                      "version":  "1.0.13",
                       "workshopUrl":  "https://steamcommunity.com/sharedfiles/filedetails/?id=3849443768",
                       "summary":  "Native x64 C++20 plugin for **Workers \u0026 Resources: Soviet Republic** (`SOVIET64.exe` `1.2.0.8` / `1.2.0.9`) modeling the Cold War East German (*DDR*) dynamic of Western family parcels (*Westpakete*) and *Intershop* / *Genex* hard-currency (*Valuta*) remittances via the **`F9`** overlay (`Westpaket` tab)."
                   },

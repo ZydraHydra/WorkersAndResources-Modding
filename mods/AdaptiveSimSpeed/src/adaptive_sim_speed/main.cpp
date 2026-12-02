@@ -192,7 +192,16 @@ void registerOverlayTab()
     addPresetBtn("Vanilla 3x",   3,  0);
     addPresetBtn("Balanced 6x",  6,  1);
     addPresetBtn("Turbo 10x",    10, 1);
-    addPresetBtn("Uncapped 15x", 15, 1);
+    addPresetBtn("15x",          15, 1);
+    addPresetBtn("30x",          30, 1);
+    addPresetBtn("50x",          50, 1);
+
+    ModLabelDesc highSpeedWarnLbl{};
+    highSpeedWarnLbl.struct_size      = sizeof(ModLabelDesc);
+    highSpeedWarnLbl.text             = "Note: Speeds over 15x (30x-100x) are not intensively tested and may cause simulation/logistics quirks.";
+    highSpeedWarnLbl.separator_before = 0;
+    highSpeedWarnLbl.rgba_color       = 0xE6AD47FFu;
+    AddLabel(tabId, &highSpeedWarnLbl);
 
     ModLabelDesc telemetryLbl{};
     telemetryLbl.struct_size      = sizeof(ModLabelDesc);

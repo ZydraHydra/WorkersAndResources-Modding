@@ -51,7 +51,7 @@ Both [b]Glorious Republic Mod Loader (GRML)[/b] and [b]TesmioLoader (v0.4.6+)[/b
 [/list]
 
 [h1]Recommended Modes[/h1][list]
-[*] [b]Vanilla 3x / Balanced 6x / Turbo 10x / Uncapped 15x:[/b] One-click quick presets right inside the F9 tab.
+[*] [b]Vanilla 3x / Balanced 6x / Turbo 10x / 15x / 30x / 50x:[/b] One-click quick presets right inside the F9 tab (slider supports up to 100x; speeds over 15x are not intensively tested).
 [*] [b]Smooth Late-Game Cities:[/b] Keep [i]Target Min FPS = 60[/i] and [i]Render Headroom Reserve = 4.0 ms[/i] so fast-forward automatically scales down before stuttering.
 [/list]
 

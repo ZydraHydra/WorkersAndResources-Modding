@@ -1,5 +1,9 @@
 # Changelog
 
+## [1.1.14]
+- **100x Speed Cap & New Presets:** Raised the max fast-forward speed slider limit from `15.0x` to `100.0x` and added **`30x`** and **`50x`** quick preset buttons (with an in-game/docs disclaimer that speeds over `15x` are not intensively tested).
+- **GRML Hook Telemetry:** Instrumented `PreSimUpdate` with `WRSR_PROFILE_HOOK("AdaptiveSimSpeed::PreSimUpdate")` so frame timing and call counts appear in GRML's `F9` telemetry table.
+
 ## [1.0.13]
 - **GRML Declarative UI & Metadata:** Added `AdaptiveSimSpeed.ui.yaml` for live settings in both the GRML Launcher and in-game `F9` hub, refreshed the 700x700 GRML propaganda poster preview icon, and updated Workshop metadata to list GRML (`3846999477`) as a required item.
 

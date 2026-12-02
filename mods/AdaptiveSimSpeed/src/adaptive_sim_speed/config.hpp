@@ -11,7 +11,7 @@
 namespace ass {
 
 inline constexpr float kMinSpeedMultiplier     = 3.0f;
-inline constexpr float kMaxSpeedMultiplier     = 15.0f;
+inline constexpr float kMaxSpeedMultiplier     = 100.0f;
 inline constexpr float kDefaultSpeedMultiplier = 8.0f;
 
 inline constexpr int   kMinTargetFps     = 30;

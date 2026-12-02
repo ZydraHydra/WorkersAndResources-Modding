@@ -36,10 +36,10 @@ Both [**Glorious Republic Mod Loader (GRML)**](https://steamcommunity.com/shared
 
 - **Shared `F9` Multi-Mod Overlay (`WRSR Tweaks [F9]`):** WRSR-themed Dear ImGui hub (`src/overlay/`) with hover-scoped mouse/keyboard locking (`F9` / `Esc` to close). Other utility mods embedding `src/overlay/` automatically appear as tabs in the same window.
 - **Headroom-Aware Adaptive Scaling:** Hooks `PreSimUpdate` and measures frame/simulation cost via `QueryPerformanceCounter` (EMA-smoothed), scaling `C3D_TIMER` simulation speed dynamically within your unused frame budget: `(1000 / target_min_fps) - render_reserve_ms`.
-- **Configurable Speed Cap (`3.0x` – `15.0x`):** Set **Max Fast-Forward Speed** to cap how fast early/mid-game republics run when you have plenty of FPS headroom.
+- **Configurable Speed Cap (`3.0x` – `100.0x`):** Set **Max Fast-Forward Speed** to cap how fast early/mid-game republics run when you have plenty of FPS headroom. *(Note: speeds over `15x` are not intensively tested — back up saves before pushing `30x`–`100x`.)*
 - **Target Min FPS (`30` – `120`) & Render Reserve (`1.5` – `10.0 ms`):** Protects frame rate and DX11/OS headroom — as your republic grows, the multiplier gracefully scales down instead of tanking FPS.
 - **Only Boost >> (Fast-Forward):** Keeps `1x` Play completely vanilla while boosting `>>` Fast Forward.
-- **Quick Presets (`Vanilla 3x`, `Balanced 6x`, `Turbo 10x`, `Uncapped 15x`):** One-click buttons to switch speed caps instantly.
+- **Quick Presets (`Vanilla 3x`, `Balanced 6x`, `Turbo 10x`, `15x`, `30x`, `50x`):** One-click buttons to switch speed caps instantly.
 - **INI Persistence (`AdaptiveSimSpeed.ini`):** Click **Save Config** (or press `Ctrl+S`) to persist settings beside `AdaptiveSimSpeed.dll` without altering any binary WRSR save files.
 
 ## Practical Examples
