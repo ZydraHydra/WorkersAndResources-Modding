@@ -12,7 +12,7 @@ A native x64 C++20 plugin for **Workers & Resources: Soviet Republic** (`SOVIET6
 
 1. **Recommended — Glorious Republic Mod Loader (GRML):**
    - Subscribe to **GRML** on Steam Workshop (or download from GitHub Releases) and launch the game through GRML.
-   - `LPGMechanisierung.dll` docks directly into GRML's unified **`F9`** Mod Settings overlay (`LPG-Mechanisierung` tab).
+   - Subscribe to [**LPG-Mechanisierung**](https://steamcommunity.com/sharedfiles/filedetails/?id=3849854694) on Steam Workshop; `LPGMechanisierung.dll` docks directly into GRML's unified **`F9`** Mod Settings overlay (`LPG-Mechanisierung` tab).
 2. **Alternative — TesmioLoader / Republic Mod Loader (RML):**
    - Place `LPGMechanisierung.dll`, `LPGMechanisierung.rml.json`, and `LPGMechanisierung.ini` into your loader's `plugins/` folder.
    - Press **`F9`** in-game to open the standalone `WRSR Tweaks [F9]` window.
