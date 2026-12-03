@@ -23,6 +23,7 @@ on:
           - FamilyRemittances
           - LPGMechanisierung
           - VEBKlangwerk
+          - ShadowEconomy
       game_version:
         description: "WRSR game version track ('all' or specific id like '1.1.1.7' / 'latest')"
         required: true
@@ -39,14 +40,15 @@ on:
         default: ""
         type: string
       visibility:
-        description: "Steam Workshop visibility (0=Public, 1=FriendsOnly, 2=Hidden)"
+        description: "Steam Workshop visibility (auto=Hidden for new / preserve for updates, 0=Public, 1=FriendsOnly, 2=Hidden)"
         required: true
-        default: "2"
+        default: "auto"
         type: choice
         options:
-          - "2"
-          - "1"
+          - "auto"
           - "0"
+          - "1"
+          - "2"
       publish_to_workshop:
         description: "Upload to Steam Workshop if Steam secrets are configured"
         required: false

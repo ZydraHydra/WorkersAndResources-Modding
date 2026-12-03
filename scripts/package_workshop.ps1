@@ -12,7 +12,7 @@ param(
     [string]$GameVersion = "all",
     [string]$PublishedFileId = "",
     [ValidateSet("0", "1", "2")]
-    [string]$Visibility = "2",
+    [string]$Visibility = "auto",
     [string]$Changenote = "",
     [switch]$Build
 )
@@ -315,7 +315,17 @@ foreach ($track in $targetTracks) {
         if ($resolvedId -and $resolvedId -ne "0") {
             $cfgText = $cfgText -replace '(?m)^\$ITEM_ID\s+\S+', "`$ITEM_ID $resolvedId"
         }
-        $cfgText = $cfgText -replace '(?m)^\$VISIBILITY\s+\S+', "`$VISIBILITY $Visibility"
+        $effectiveVisibility = if ($Visibility -eq "auto") {
+            if ($resolvedId -and $resolvedId -ne "0") { "preserve" } else { "2" }
+        } else {
+            $Visibility
+        }
+        if ($effectiveVisibility -eq "preserve") {
+            $cfgText = $cfgText -replace '(?m)^\$VISIBILITY=.*\r?\n', ''
+            $cfgText = $cfgText -replace '(?m)^\$VISIBILITY\s+\S+\r?\n', ''
+        } else {
+            $cfgText = $cfgText -replace '(?m)^\$VISIBILITY\s+\S+', "`$VISIBILITY $effectiveVisibility"
+        }
         $cfgText = $cfgText -replace '(?m)^\$ITEM_NAME\s+".*"', "`$ITEM_NAME `"$Mod [$gvLabel]`""
         $cfgText = $cfgText -replace '\{VERSION\}', $ResolvedVer
         [System.IO.File]::WriteAllText((Join-Path $ContentDir "workshopconfig.ini"), $cfgText, (New-Object System.Text.UTF8Encoding $false))
@@ -373,7 +383,15 @@ foreach ($track in $targetTracks) {
         $vdf = $vdf -replace '\{PUBLISHED_FILE_ID\}', $resolvedId
         $vdf = $vdf -replace '\{CONTENT_DIR\}', $contentSlash
         $vdf = $vdf -replace '\{PREVIEW_FILE\}', $previewSlash
-        $vdf = $vdf -replace '\{VISIBILITY\}', $Visibility
+        $effectiveVdfVisibility = $Visibility
+        if ($Visibility -eq "auto") {
+            $effectiveVdfVisibility = if ($resolvedId -and $resolvedId -ne "0") { "preserve" } else { "2" }
+        }
+        if ($effectiveVdfVisibility -eq "preserve") {
+            $vdf = $vdf -replace '(?m)^\s*"visibility"\s+"\{VISIBILITY\}"\r?\n', ''
+        } else {
+            $vdf = $vdf -replace '\{VISIBILITY\}', $effectiveVdfVisibility
+        }
         $vdf = $vdf -replace '\{CHANGENOTE\}', ($note -replace '"', "'")
 
         # Steam Workshop caps ISteamUGC::SetItemDescription at 8,000 characters.
@@ -422,6 +440,6 @@ foreach ($track in $targetTracks) {
 
     Write-Host "✓ Staged $Mod v$ResolvedVer [$gvLabel] -> $StageDir" -ForegroundColor Green
     Write-Host "  Workshop ID : $resolvedId (Steam upload: $(if ($emitVdf) { 'enabled' } else { 'skipped / GitHub ZIP only' }))"
-    Write-Host "  Visibility  : $Visibility (0=Public, 1=Friends, 2=Hidden)"
+    Write-Host "  Visibility  : $Visibility (auto=Hidden new / preserve updates, 0=Public, 1=Friends, 2=Hidden)"
     Write-Host "  Archive zip : $ZipPath"
 }
