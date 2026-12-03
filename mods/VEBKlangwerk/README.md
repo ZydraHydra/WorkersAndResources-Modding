@@ -16,7 +16,7 @@
 
 ## Quick Start (For Players New to Mod Loaders)
 
-1. Subscribe to **Glorious Republic Mod Loader (GRML)** and **VEB Klangwerk** on the Steam Workshop (or place `VEBKlangwerk.dll` + `VEBKlangwerk.grml.json` in your GRML `plugins/VEBKlangwerk/` folder).
+1. Subscribe to **Glorious Republic Mod Loader (GRML)** and [**VEB Klangwerk**](https://steamcommunity.com/sharedfiles/filedetails/?id=3849919149) on the Steam Workshop (or download the release zip from [GitHub Releases](https://github.com/ZydraHydra/WorkersAndResources-Modding/releases) and place `VEBKlangwerk.dll` + `VEBKlangwerk.grml.json` in your GRML `plugins/VEBKlangwerk/` folder).
 2. Launch *Workers & Resources: Soviet Republic* through GRML.
 3. Press **`F9`** anytime (on the main menu or in-game) and open the **VEB Klangwerk** tab.
 4. Click **Open Music Folder** to drop your own `.xwma`, `.wav`, `.mp3`, or `.ogg` files into `%LOCALAPPDATA%\GRML\music\`, or subscribe to any Workshop music mods—VEB Klangwerk discovers them automatically!
