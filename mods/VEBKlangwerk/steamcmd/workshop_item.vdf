@@ -28,7 +28,6 @@ Ordinary Steam Workshop mods only add buildings or vehicles. Because [b]VEBKlang
 (Tip: create a Desktop shortcut or add it to Steam as a Non-Steam Game.)
 [*] Tick [b]VEBKlangwerk[/b], click [b]Launch[/b], and press [b]F9[/b] in-game! (GRML automatically discovers subscribed Workshop plugins, provides the unified F9 Mod Settings hub, OTA offset updates, and automatic savegame backups.)
 [/list]
-(Manual/Non-Steam only: this Workshop item's DLL lives at [code]<Your Steam Library>\steamapps\workshop\content\784150\{PUBLISHED_FILE_ID}\plugins\VEBKlangwerk.dll[/code] -> copy into GRML's [code]plugins\[/code] folder if you aren't using Steam Workshop scanning.)
 
 [h1]Operating VEB Klangwerk (In-Game)[/h1][list]
 [*] Press [b]F9[/b] anytime (main menu or in-game) -> [b]VEB Klangwerk[/b] tab.

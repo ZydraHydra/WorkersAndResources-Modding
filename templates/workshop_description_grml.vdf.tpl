@@ -26,7 +26,6 @@ Ordinary Steam Workshop mods only add buildings or vehicles. Because [b]{MOD_NAM
 (Tip: create a Desktop shortcut or add it to Steam as a Non-Steam Game.)
 [*] Tick [b]{MOD_NAME}[/b], click [b]Launch[/b], and press [b]{HOTKEY}[/b] in-game! (GRML automatically discovers subscribed Workshop plugins, provides the unified F9 Mod Settings hub, OTA offset updates, and automatic savegame backups.)
 [/list]
-(Manual/Non-Steam only: this Workshop item's DLL lives at [code]<Your Steam Library>\steamapps\workshop\content\784150\{PUBLISHED_FILE_ID}\plugins\{MOD_NAME}.dll[/code] -> copy into GRML's [code]plugins\[/code] folder if you aren't using Steam Workshop scanning.)
 
 {OPERATING_SECTION}
 
