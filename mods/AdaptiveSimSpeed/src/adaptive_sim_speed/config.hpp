@@ -50,6 +50,10 @@ public:
     {
         return m_renderReserveMs.load(std::memory_order_relaxed);
     }
+    [[nodiscard]] bool isSlowWhenUnfocused() const noexcept
+    {
+        return m_slowWhenUnfocused.load(std::memory_order_relaxed);
+    }
 
     // UI-bound POD fields (owned by AdaptiveSimSpeed.dll, bound via C ABI)
     uint8_t* uiEnabledPtr() noexcept { return &m_uiEnabled; }
@@ -57,6 +61,7 @@ public:
     float*   uiMaxSpeedMultiplierPtr() noexcept { return &m_uiMaxSpeedMultiplier; }
     float*   uiTargetMinFpsPtr() noexcept { return &m_uiTargetMinFps; }
     float*   uiRenderReserveMsPtr() noexcept { return &m_uiRenderReserveMs; }
+    uint8_t* uiSlowWhenUnfocusedPtr() noexcept { return &m_uiSlowWhenUnfocused; }
 
     void syncFromUi() noexcept;
     void applyPreset(float maxMultiplier) noexcept;
@@ -75,6 +80,7 @@ private:
     std::atomic<float> m_maxSpeedMultiplier{kDefaultSpeedMultiplier};
     std::atomic<int>   m_targetMinFps{kDefaultTargetFps};
     std::atomic<float> m_renderReserveMs{kDefaultRenderReserveMs};
+    std::atomic<bool>  m_slowWhenUnfocused{true};
 
     // UI-thread / POD-bound backing storage
     uint8_t m_uiEnabled{1};
@@ -82,6 +88,7 @@ private:
     float   m_uiMaxSpeedMultiplier{kDefaultSpeedMultiplier};
     float   m_uiTargetMinFps{static_cast<float>(kDefaultTargetFps)};
     float   m_uiRenderReserveMs{kDefaultRenderReserveMs};
+    uint8_t m_uiSlowWhenUnfocused{1};
 
     mutable std::mutex m_mutex;
     std::wstring       m_iniPath;

@@ -17,6 +17,7 @@ enum class HookState : uint8_t {
 
 bool install(uint8_t* exeBase, size_t exeSize);
 void uninstall() noexcept;
+void notifySaveOrLoadEvent() noexcept;
 
 [[nodiscard]] HookState   state() noexcept;
 [[nodiscard]] const char* statusText() noexcept;

@@ -39,6 +39,9 @@ Both [**Glorious Republic Mod Loader (GRML)**](https://steamcommunity.com/shared
 - **Configurable Speed Cap (`3.0x` – `100.0x`):** Set **Max Fast-Forward Speed** to cap how fast early/mid-game republics run when you have plenty of FPS headroom. *(Note: speeds over `15x` are not intensively tested — back up saves before pushing `30x`–`100x`.)*
 - **Target Min FPS (`30` – `120`) & Render Reserve (`1.5` – `10.0 ms`):** Protects frame rate and DX11/OS headroom — as your republic grows, the multiplier gracefully scales down instead of tanking FPS.
 - **Only Boost >> (Fast-Forward):** Keeps `1x` Play completely vanilla while boosting `>>` Fast Forward.
+- **Slow Down When Alt-Tabbed / Minimized:** Optional toggle (`slow_when_unfocused = true`) to drop back to `1.0x` whenever WRSR is minimized or in the background.
+- **Auto-Yield & Cooldowns:** Automatically yields to WRSR's built-in dev/cheat speed (`Dev Speed Yielded`) and drops to `1.0x` for a `2.0s` cooldown during Save / Autosave / Load stalls, then ramps back up smoothly.
+- **Asymmetric FPS Protection:** Reacts immediately to sudden frame drops and smoothly ramps speed back up instead of snapping.
 - **Quick Presets (`Vanilla 3x`, `Balanced 6x`, `Turbo 10x`, `15x`, `30x`, `50x`):** One-click buttons to switch speed caps instantly.
 - **INI Persistence (`AdaptiveSimSpeed.ini`):** Click **Save Config** (or press `Ctrl+S`) to persist settings beside `AdaptiveSimSpeed.dll` without altering any binary WRSR save files.
 
@@ -66,6 +69,7 @@ only_boost_3x = true
 max_speed_multiplier = 8.0
 target_min_fps = 60
 render_reserve_ms = 4.0
+slow_when_unfocused = true
 ```
 
 ## Companion Mods

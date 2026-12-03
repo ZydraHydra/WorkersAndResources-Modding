@@ -43,10 +43,15 @@ void*            g_preSimAddr       = nullptr;
 const int32_t* g_gameSpeedPtr = nullptr;
 uint8_t*       g_c3dTimerBase = nullptr;
 
-double  g_qpcFreqToMs      = 0.0;
-double  g_emaFrameMs       = 0.0;
-int64_t g_prevFrameQpc     = 0;
-int64_t g_lastTelemetryQpc = 0;
+double               g_qpcFreqToMs        = 0.0;
+int64_t              g_qpcFreq            = 0;
+double               g_emaFrameMs         = 0.0;
+int64_t              g_prevFrameQpc       = 0;
+int64_t              g_lastTelemetryQpc   = 0;
+int64_t              g_lastFocusCheckQpc  = 0;
+bool                 g_cachedUnfocused    = false;
+float                g_currentAdaptiveMult = 1.0f;
+std::atomic<int64_t> g_slowdownUntilQpc{0};
 
 template <typename T>
 T readUnaligned(const uint8_t* p) noexcept
@@ -84,15 +89,38 @@ uint8_t* resolveRipTarget(uint8_t* instrSite, size_t dispOff, size_t nextIpOff) 
     return instrSite + nextIpOff + disp;
 }
 
-void maybeUpdateTelemetry(int64_t nowQpc, float frameMs, float activeMult, float headroomMs) noexcept
+void maybeUpdateTelemetry(int64_t nowQpc, float frameMs, float activeMult, float headroomMs, const char* note = nullptr) noexcept
 {
     const double sinceLastMs = static_cast<double>(nowQpc - g_lastTelemetryQpc) * g_qpcFreqToMs;
     if (g_lastTelemetryQpc == 0 || sinceLastMs >= 150.0) {
         g_lastTelemetryQpc = nowQpc;
-        std::snprintf(g_telemetryText, sizeof(g_telemetryText),
-                      "Frame Cost: %.2f ms  |  Active Speed: %.1fx  |  Headroom: %.1f ms",
-                      frameMs, activeMult, headroomMs);
+        if (note && *note) {
+            std::snprintf(g_telemetryText, sizeof(g_telemetryText),
+                          "Frame Cost: %.2f ms  |  Active Speed: %.1fx (%s)",
+                          frameMs, activeMult, note);
+        } else {
+            std::snprintf(g_telemetryText, sizeof(g_telemetryText),
+                          "Frame Cost: %.2f ms  |  Active Speed: %.1fx  |  Headroom: %.1f ms",
+                          frameMs, activeMult, headroomMs);
+        }
     }
+}
+
+bool isProcessWindowUnfocused(int64_t nowQpc) noexcept
+{
+    const double sinceLastMs = static_cast<double>(nowQpc - g_lastFocusCheckQpc) * g_qpcFreqToMs;
+    if (g_lastFocusCheckQpc == 0 || sinceLastMs >= 250.0) {
+        g_lastFocusCheckQpc = nowQpc;
+        HWND fg = GetForegroundWindow();
+        if (!fg || IsIconic(fg)) {
+            g_cachedUnfocused = true;
+        } else {
+            DWORD fgPid = 0;
+            GetWindowThreadProcessId(fg, &fgPid);
+            g_cachedUnfocused = (fgPid != GetCurrentProcessId());
+        }
+    }
+    return g_cachedUnfocused;
 }
 
 void __fastcall detourPreSimUpdate(void* gameObject)
@@ -101,36 +129,46 @@ void __fastcall detourPreSimUpdate(void* gameObject)
     LARGE_INTEGER nowQpc{};
     QueryPerformanceCounter(&nowQpc);
 
-    if (g_prevFrameQpc != 0) {
-        const double rawFrameMs =
-            static_cast<double>(nowQpc.QuadPart - g_prevFrameQpc) * g_qpcFreqToMs;
-        // Clamp outliers (alt-tab, loading screens) to 100ms so EMA recovers immediately.
-        const double clampedMs = std::clamp(rawFrameMs, 0.1, 100.0);
-        if (g_emaFrameMs <= 0.0) {
-            g_emaFrameMs = clampedMs;
-        } else {
-            constexpr double kAlpha = 0.15;
-            g_emaFrameMs = (kAlpha * clampedMs) + ((1.0 - kAlpha) * g_emaFrameMs);
-        }
-    }
-    g_prevFrameQpc = nowQpc.QuadPart;
-
-    const float frameMs = static_cast<float>(g_emaFrameMs);
-    g_singleTickMs.store(frameMs, std::memory_order_relaxed);
-
-    const auto&   cfg       = Config::get();
-    const int32_t gameSpeed = g_gameSpeedPtr ? *g_gameSpeedPtr : 0;
-    const bool    enabled   = cfg.isEnabled();
-    const bool    only3x    = cfg.isOnlyBoost3x();
-
+    const auto& cfg           = Config::get();
     const int   targetFps     = cfg.getTargetMinFps();
     const float reserveMs     = cfg.getRenderReserveMs();
     const float frameTargetMs = 1000.0f / static_cast<float>(targetFps);
     const float budgetMs      = (frameTargetMs > reserveMs) ? (frameTargetMs - reserveMs) : 0.0f;
-    const float headroomMs    = frameTargetMs - frameMs;
+
+    double rawFrameMs = 0.0;
+    if (g_prevFrameQpc != 0) {
+        rawFrameMs = static_cast<double>(nowQpc.QuadPart - g_prevFrameQpc) * g_qpcFreqToMs;
+        if (rawFrameMs > 150.0) {
+            // Save/autosave/load/alt-tab stall: reset EMA, drop to 1x, and hold cooldown for 2.0s.
+            g_emaFrameMs          = 0.0;
+            g_currentAdaptiveMult = 1.0f;
+            if (g_qpcFreq > 0) {
+                g_slowdownUntilQpc.store(nowQpc.QuadPart + (g_qpcFreq * 2), std::memory_order_relaxed);
+            }
+        } else {
+            const double clampedMs = std::clamp(rawFrameMs, 0.1, 100.0);
+            if (g_emaFrameMs <= 0.0) {
+                g_emaFrameMs = clampedMs;
+            } else {
+                // Asymmetric EMA: react quickly to frame-time spikes, recover smoothly.
+                const double alpha = (clampedMs > g_emaFrameMs && clampedMs > frameTargetMs) ? 0.45 : 0.12;
+                g_emaFrameMs       = (alpha * clampedMs) + ((1.0 - alpha) * g_emaFrameMs);
+            }
+        }
+    }
+    g_prevFrameQpc = nowQpc.QuadPart;
+
+    const float frameMs    = static_cast<float>(g_emaFrameMs);
+    const float headroomMs = frameTargetMs - frameMs;
+    g_singleTickMs.store(frameMs, std::memory_order_relaxed);
+
+    const int32_t gameSpeed = g_gameSpeedPtr ? *g_gameSpeedPtr : 0;
+    const bool    enabled   = cfg.isEnabled();
+    const bool    only3x    = cfg.isOnlyBoost3x();
 
     // Cheapest-exit-first: pass straight through when disabled, paused, or below >> threshold.
     if (!enabled || gameSpeed <= 0 || (only3x && gameSpeed < 2)) {
+        g_currentAdaptiveMult = 1.0f;
         const float vanillaMult = (gameSpeed == 0) ? 0.0f : (gameSpeed >= 2 ? 2.86f : 1.0f);
         g_activeMultiplier.store(vanillaMult, std::memory_order_relaxed);
         g_extraSubSteps.store(0, std::memory_order_relaxed);
@@ -139,14 +177,62 @@ void __fastcall detourPreSimUpdate(void* gameObject)
         return;
     }
 
-    // Scale adaptive multiplier smoothly based on available frame headroom.
-    const float maxMult = cfg.getMaxSpeedMultiplier();
-    float adaptiveMult = maxMult;
-    if (frameMs > budgetMs && budgetMs > 0.1f) {
-        // Scale down proportionally when frame time exceeds target budget.
-        const float ratio = budgetMs / frameMs;
-        adaptiveMult = std::clamp(maxMult * ratio, 1.0f, maxMult);
+    // Yield completely if WRSR's built-in dev/cheat speed is already scaling C3D_TIMER.
+    if (g_c3dTimerBase) {
+        const float simFps = *reinterpret_cast<const float*>(g_c3dTimerBase + 0x00);
+        const float rawFps = *reinterpret_cast<const float*>(g_c3dTimerBase + 0x04);
+        if (rawFps > 0.0f && simFps > 0.0f) {
+            const float ratio = rawFps / simFps;
+            const bool devSpeedActive =
+                (gameSpeed == 1 && ratio > 1.05f) ||
+                (gameSpeed >= 2 && (ratio > 3.20f || ratio < 2.50f));
+            if (devSpeedActive) {
+                g_currentAdaptiveMult = 1.0f;
+                g_activeMultiplier.store(ratio, std::memory_order_relaxed);
+                g_extraSubSteps.store(0, std::memory_order_relaxed);
+                maybeUpdateTelemetry(nowQpc.QuadPart, frameMs, ratio, headroomMs, "Dev Speed Yielded");
+                g_origPreSimUpdate(gameObject);
+                return;
+            }
+        }
     }
+
+    // Auto-slowdown during save/load cooldown or when window is unfocused/minimized (if enabled).
+    const bool inCooldown = (nowQpc.QuadPart < g_slowdownUntilQpc.load(std::memory_order_relaxed));
+    const bool unfocused  = cfg.isSlowWhenUnfocused() && isProcessWindowUnfocused(nowQpc.QuadPart);
+    if (inCooldown || unfocused) {
+        g_currentAdaptiveMult = 1.0f;
+        if (g_c3dTimerBase) {
+            auto*       simFpsPtr = reinterpret_cast<float*>(g_c3dTimerBase + 0x00);
+            const auto* rawFpsPtr = reinterpret_cast<const float*>(g_c3dTimerBase + 0x04);
+            if (*rawFpsPtr > 0.0f) {
+                *simFpsPtr = *rawFpsPtr;
+            }
+        }
+        g_activeMultiplier.store(1.0f, std::memory_order_relaxed);
+        g_extraSubSteps.store(1, std::memory_order_relaxed);
+        maybeUpdateTelemetry(nowQpc.QuadPart, frameMs, 1.0f, headroomMs,
+                             inCooldown ? "Save/Load Cooldown" : "Window Unfocused");
+        g_origPreSimUpdate(gameObject);
+        return;
+    }
+
+    // Compute target multiplier from available frame headroom, then ramp smoothly.
+    const float maxMult    = cfg.getMaxSpeedMultiplier();
+    float       targetMult = maxMult;
+    if (frameMs > budgetMs && budgetMs > 0.1f) {
+        const float ratio = budgetMs / frameMs;
+        targetMult        = std::clamp(maxMult * ratio, 1.0f, maxMult);
+    }
+
+    if (targetMult <= g_currentAdaptiveMult) {
+        g_currentAdaptiveMult = targetMult;
+    } else {
+        const float dtSec       = static_cast<float>(std::clamp(rawFrameMs, 1.0, 100.0) * 0.001);
+        const float maxStepUp   = dtSec * std::max(3.0f, maxMult * 0.5f);
+        g_currentAdaptiveMult   = std::min(targetMult, g_currentAdaptiveMult + maxStepUp);
+    }
+    const float adaptiveMult = std::clamp(g_currentAdaptiveMult, 1.0f, maxMult);
 
     // Apply adaptive speed to C3D_TIMER::sim_fps (+0x00) using unscaled_fps (+0x04).
     // Camera/UI use +0x04 (ignorePause=true) and remain 100% 1x responsive.
@@ -173,6 +259,7 @@ bool install(uint8_t* exeBase, size_t exeSize)
 {
     LARGE_INTEGER freq{};
     QueryPerformanceFrequency(&freq);
+    g_qpcFreq     = freq.QuadPart;
     g_qpcFreqToMs = (freq.QuadPart > 0) ? (1000.0 / static_cast<double>(freq.QuadPart)) : 0.0;
 
     auto docOpt = wrsr::offsets::OffsetDocument::parse(wrsr::generated::kEmbeddedOffsetsIni);
@@ -279,6 +366,16 @@ void uninstall() noexcept
         g_preSimAddr = nullptr;
     }
     g_state.store(HookState::Uninitialized, std::memory_order_relaxed);
+}
+
+void notifySaveOrLoadEvent() noexcept
+{
+    if (g_qpcFreq <= 0) {
+        return;
+    }
+    LARGE_INTEGER nowQpc{};
+    QueryPerformanceCounter(&nowQpc);
+    g_slowdownUntilQpc.store(nowQpc.QuadPart + (g_qpcFreq * 2), std::memory_order_relaxed);
 }
 
 HookState state() noexcept

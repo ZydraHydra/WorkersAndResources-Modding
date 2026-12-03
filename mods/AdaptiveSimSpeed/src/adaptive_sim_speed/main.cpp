@@ -111,8 +111,8 @@ void registerOverlayTab()
 
     ModLabelDesc descLbl{};
     descLbl.struct_size      = sizeof(ModLabelDesc);
-    descLbl.text             = "Executes extra fixed-step 1x simulation sub-steps inside unused frame headroom "
-                               "without multiplying dt or dropping below your target FPS.";
+    descLbl.text             = "Adaptively scales simulation speed within unused FPS headroom without tanking "
+                               "your frame rate (yields to dev speed & save/load cooldowns).";
     descLbl.separator_before = 1;
     descLbl.rgba_color       = 0;
     AddLabel(tabId, &descLbl);
@@ -121,7 +121,7 @@ void registerOverlayTab()
     enableCheck.struct_size = sizeof(ModCheckboxDesc);
     enableCheck.label       = "Enable Adaptive Fast-Forward";
     enableCheck.value       = cfg.uiEnabledPtr();
-    enableCheck.tooltip     = "Master toggle for hardware-adaptive simulation sub-stepping.";
+    enableCheck.tooltip     = "Master toggle for hardware-adaptive simulation speed scaling.";
     enableCheck.on_change   = onSettingChanged;
     enableCheck.user_data   = nullptr;
     AddCheckbox(tabId, &enableCheck);
@@ -134,6 +134,15 @@ void registerOverlayTab()
     only3xCheck.on_change   = onSettingChanged;
     only3xCheck.user_data   = nullptr;
     AddCheckbox(tabId, &only3xCheck);
+
+    ModCheckboxDesc slowUnfocusedCheck{};
+    slowUnfocusedCheck.struct_size = sizeof(ModCheckboxDesc);
+    slowUnfocusedCheck.label       = "Slow Down When Alt-Tabbed / Minimized";
+    slowUnfocusedCheck.value       = cfg.uiSlowWhenUnfocusedPtr();
+    slowUnfocusedCheck.tooltip     = "Drop back to 1x speed when WRSR is minimized or in the background.";
+    slowUnfocusedCheck.on_change   = onSettingChanged;
+    slowUnfocusedCheck.user_data   = nullptr;
+    AddCheckbox(tabId, &slowUnfocusedCheck);
 
     ModFloatSliderDesc maxSpeedSlider{};
     maxSpeedSlider.struct_size = sizeof(ModFloatSliderDesc);
@@ -229,9 +238,23 @@ void registerOverlayTab()
     wrsr::log::info("Registered 'Sim Speed' tab in F9 WRSR Tweaks overlay");
 }
 
+void GRML_CALL onGrmlSaveEvent(const wchar_t* /*saveDir*/, void* /*userData*/)
+{
+    ass::hook::notifySaveOrLoadEvent();
+}
+
 DWORD WINAPI workerThread(LPVOID)
 {
     ModOverlay_WaitForHostReady(500);
+
+    if (const GrmlHostApi* host = ModOverlay_GetGrmlHost()) {
+        if (host->RegisterSaveEvents) {
+            host->RegisterSaveEvents(&onGrmlSaveEvent, nullptr, nullptr);
+        }
+        if (host->RegisterSaveWriteEvent) {
+            host->RegisterSaveWriteEvent(&onGrmlSaveEvent, nullptr);
+        }
+    }
 
     wrsr::log::info("AdaptiveSimSpeed v%s (WRSR target: %s) — worker thread started",
                     WRSR_MOD_VERSION, WRSR_GAME_VERSION);

@@ -1,14 +1,10 @@
 # Changelog
 
-## [1.1.14]
-- **100x Speed Cap & New Presets:** Raised the max fast-forward speed slider limit from `15.0x` to `100.0x` and added **`30x`** and **`50x`** quick preset buttons (with an in-game/docs disclaimer that speeds over `15x` are not intensively tested).
-- **GRML Hook Telemetry:** Instrumented `PreSimUpdate` with `WRSR_PROFILE_HOOK("AdaptiveSimSpeed::PreSimUpdate")` so frame timing and call counts appear in GRML's `F9` telemetry table.
-
-## [1.0.13]
-- **GRML Declarative UI & Metadata:** Added `AdaptiveSimSpeed.ui.yaml` for live settings in both the GRML Launcher and in-game `F9` hub, refreshed the 700x700 GRML propaganda poster preview icon, and updated Workshop metadata to list GRML (`3846999477`) as a required item.
-
-## [1.0.10]
-- **Shared `F9` Overlay Update:** Updated `WRSR Tweaks [F9]` overlay hub to hide in-game tweak tabs on the Main Menu until a republic is loaded and support collapsible/live-telemetry ABI extensions (for `MediaRedirector`).
+## [1.1.16]
+- **WRSR Dev / Cheat Speed Yield:** Automatically detects when WRSR's built-in dev/cheat speed is scaling `C3D_TIMER` and yields cleanly without overriding it (`Dev Speed Yielded`).
+- **Save / Autosave / Load Cooldown:** Hooks GRML save/load events (plus `> 150 ms` frame-stall detection) to drop simulation speed to `1.0x` for a `2.0s` cooldown during/after saving or loading.
+- **Slow Down When Alt-Tabbed / Minimized:** Added configurable toggle (`slow_when_unfocused = true` in `AdaptiveSimSpeed.ini` and the `F9` `Sim Speed` tab) to drop to `1.0x` while WRSR is minimized or unfocused.
+- **Asymmetric FPS Protection & Smooth Ramp-Up:** Reacts immediately to frame-time spikes (`alpha = 0.45`) and smoothly ramps speed back up after pauses, saves, or stalls.
 
 ## [1.0.0]
 - Initial **Early Alpha** release of `AdaptiveSimSpeed`: hardware-adaptive fast-forward (`3x`–`15x`) via the unified `F9` (`WRSR Tweaks [F9]` -> `Sim Speed`) overlay.

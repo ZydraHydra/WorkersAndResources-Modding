@@ -41,7 +41,8 @@ Both [b]TesmioLoader (v0.4.5+)[/b] and [b]Republic Mod Loader (v1.0.1)[/b] autom
 [*] Press [b]F9[/b] anytime in-game to open [b]WRSR Tweaks [F9][/b] -> [b]Sim Speed[/b] tab (or [b]Esc[/b] to close).
 [*] [b]Enable Adaptive Fast-Forward:[/b] Master toggle for adaptive simulation speed scaling.
 [*] [b]Only Boost >> (Fast-Forward):[/b] Keeps 1x Play completely vanilla for building and watching.
-[*] [b]Max Fast-Forward Speed (3x - 15x):[/b] Upper bound on simulation speed when FPS headroom is available.
+[*] [b]Slow Down When Alt-Tabbed / Minimized:[/b] Optional toggle to drop back to 1x when WRSR is minimized or in the background.
+[*] [b]Max Fast-Forward Speed (3x - 100x):[/b] Upper bound on simulation speed when FPS headroom is available (speeds over 15x are experimental).
 [*] [b]Target Min FPS (30 - 120) & Render Reserve (ms):[/b] Protects frame rate and DX11/OS headroom.
 [*] [b]Save Config (Ctrl+S):[/b] Writes settings to [i]AdaptiveSimSpeed.ini[/i] beside the plugin DLL.
 [/list]
@@ -50,7 +51,8 @@ Both [b]TesmioLoader (v0.4.5+)[/b] and [b]Republic Mod Loader (v1.0.1)[/b] autom
 [*] [b]Smooth Late-Game Cities:[/b] Keep [i]Target Min FPS = 60[/i] and [i]Render Headroom Reserve = 4.0 ms[/i] so fast-forward automatically scales down before stuttering.
 [/list]
 [h1]Five-Year Plan Guarantees (Save-Safe & Lightweight)[/h1][list]
-[*] [b]Headroom-Aware Scaling:[/b] Uses high-resolution QPC timing (EMA-smoothed) to stay within your frame budget.
+[*] [b]Auto-Yield & Cooldowns:[/b] Automatically yields to WRSR dev/cheat speed, drops to 1x during Save / Autosave / Load cooldowns, and ramps back up smoothly.
+[*] [b]Headroom-Aware Scaling:[/b] Uses asymmetric QPC EMA timing (fast ramp-down, smooth ramp-up) to stay within your frame budget.
 [*] [b]100% Save-Safe:[/b] Zero save format changes; settings live cleanly in [i]AdaptiveSimSpeed.ini[/i] next to the DLL.
 [/list]
 [h1]Companion Mods (Logistics Suite)[/h1][list]
