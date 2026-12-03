@@ -1,0 +1,18 @@
+{
+  "workshopTitle": "VEB Klangwerk: Unlimited Music & Radio Player (GRML)",
+  "defaultGameVersion": "latest",
+  "gameVersions": [
+    {
+      "id": "latest",
+      "label": "Unified (WRSR 1.2.0.9, 1.2.0.8 & 1.1.1.7)",
+      "isPrimary": true,
+      "supportedGameVersions": [
+        "1.2.0.9",
+        "1.2.0.8",
+        "1.1.1.7"
+      ],
+      "publishWorkshop": true,
+      "publishedFileId": ""
+    }
+  ]
+}

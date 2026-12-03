@@ -49,7 +49,7 @@
                       "mod":  "LPGMechanisierung",
                       "workshopTitle":  "WRSR Tweaks: LPG-Mechanisierung (Zero Field Workers)",
                       "publishedFileId":  "3849854694",
-                      "version":  "1.0.9",
+                      "version":  "1.0.11",
                       "workshopUrl":  "https://steamcommunity.com/sharedfiles/filedetails/?id=3849854694",
                       "summary":  "A native x64 C++20 plugin for **Workers \u0026 Resources: Soviet Republic** (`SOVIET64.exe`) that enforces full agricultural mechanization across your republic by periodically scanning all fields—including Steam Workshop and modded fields—and setting their manual worker slots to `0`."
                   },
@@ -92,6 +92,14 @@
                       "version":  "1.0.29",
                       "workshopUrl":  "https://steamcommunity.com/sharedfiles/filedetails/?id=3845533384",
                       "summary":  "Native x64 C++20 plugin for **Workers \u0026 Resources: Soviet Republic** (`SOVIET64.exe`) that stops Distribution Offices (`Road` and `Rail`) from dispatching new imports above your **Max Buy** cap or new exports below your **Min Sell** floor at Customs Houses."
+                  },
+                  {
+                      "mod":  "VEBKlangwerk",
+                      "workshopTitle":  "VEB Klangwerk: Unlimited Music \u0026 Radio Player (GRML)",
+                      "publishedFileId":  "",
+                      "version":  "1.0.8",
+                      "workshopUrl":  "",
+                      "summary":  "**VEB Klangwerk** is a flagship **Glorious Republic Mod Loader (GRML)** plugin for *Workers \u0026 Resources: Soviet Republic* that breaks the engine\u0027s hardcoded 32-track music limit and lets you combine **multiple Steam Workshop music mods**, **vanilla tracks**, and **your own local `.xwma` / `.wav` files** without any filename collisions."
                   }
               ]
 }

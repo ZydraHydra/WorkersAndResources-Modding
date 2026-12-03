@@ -173,15 +173,32 @@ $g.DrawString($subText, $fSub, $bMuted, (New-Rect 50 144 ($W - 100) 28), $sfCent
 
 # 6. Centerpiece: Framed Artwork (content/theme mods) OR GRML 16-Tooth Gold Gear + Icon (tweak mods)
 $artworkFile = if ($spec.artwork) { Join-Path (Split-Path $SpecPath -Parent) ([string]$spec.artwork) } else { "" }
-if ($artworkFile -and (Test-Path $artworkFile)) {
+$hasArtwork = [bool]($artworkFile -and (Test-Path $artworkFile))
+if ($hasArtwork) {
     $artImg = [System.Drawing.Image]::FromFile($artworkFile)
     $boxX = 56; $boxY = 186; $boxW = $W - 112; $boxH = 398
     $g.FillRectangle($bPanel, $boxX, $boxY, $boxW, $boxH)
-    $g.DrawImage($artImg, $boxX + 4, $boxY + 4, $boxW - 8, $boxH - 8)
+    $destX = [float]$boxX; $destY = [float]$boxY
+    $destW = [float]$boxW; $destH = [float]$boxH
+    $srcW  = [float]$artImg.Width; $srcH = [float]$artImg.Height
+    $destAspect = $destW / $destH
+    $srcAspect  = $srcW / $srcH
+    if ($srcAspect -lt $destAspect) {
+        $cropW = $srcW
+        $cropH = $srcW / $destAspect
+        $cropX = 0.0
+        $cropY = ($srcH - $cropH) / 2.0
+    } else {
+        $cropH = $srcH
+        $cropW = $srcH * $destAspect
+        $cropX = ($srcW - $cropW) / 2.0
+        $cropY = 0.0
+    }
+    $destRect = New-Object System.Drawing.RectangleF $destX, $destY, $destW, $destH
+    $srcRect  = New-Object System.Drawing.RectangleF $cropX, $cropY, $cropW, $cropH
+    $g.DrawImage($artImg, $destRect, $srcRect, [System.Drawing.GraphicsUnit]::Pixel)
     $artImg.Dispose()
-    # Subtle dark edge vignette + crisp GRML gold & crimson frame
-    $penVignette = New-Object System.Drawing.Pen ([System.Drawing.Color]::FromArgb(140, 22, 23, 24)), 10
-    $g.DrawRectangle($penVignette, $boxX + 4, $boxY + 4, $boxW - 8, $boxH - 8)
+    # Crisp GRML gold & crimson frame
     $g.DrawRectangle($penGold2, $boxX, $boxY, $boxW, $boxH)
     $g.FillRectangle($bCrimson, $boxX, $boxY, 6, $boxH)
     $g.FillRectangle($bCrimson, $boxX + $boxW - 6, $boxY, 6, $boxH)
@@ -360,7 +377,8 @@ switch -Wildcard ($iconType) {
 }
 }
 
-# 7. Subtle Silhouetted Soviet Industrial & Railway Skyline along the bottom
+# 7. Subtle Silhouetted Soviet Industrial & Railway Skyline along the bottom (gear-icon mods only)
+if (-not $hasArtwork) {
 $skylinePts = [System.Drawing.PointF[]]@(
     (New-PointF 35 665),
     (New-PointF 35 588),
@@ -374,6 +392,7 @@ $skylinePts = [System.Drawing.PointF[]]@(
     (New-PointF 665 578), (New-PointF 665 665)
 )
 $g.FillPolygon($bSkyline, $skylinePts)
+}
 
 # 8. Bottom User-Centric Feature Chips (rectangular + crimson left accent bar)
 $chips = if ($spec.tags -and $spec.tags.Count -gt 0) {

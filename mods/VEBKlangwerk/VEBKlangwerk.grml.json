@@ -1,0 +1,26 @@
+{
+  "schemaVersion": 1,
+  "id": "zydrahydra.veb_klangwerk",
+  "name": "VEB Klangwerk",
+  "version": "1.0.0",
+  "author": "ZydraHydra",
+  "description": "Unlimited collision-free soundtrack expansion (.xwma, .wav, .mp3, .ogg, .zip) & in-game F9 radio player for GRML. Combines vanilla music, multiple Steam Workshop music mods, and local custom tracks without overwriting files.",
+  "dll": "VEBKlangwerk.dll",
+  "loaderApi": {
+    "min": 2,
+    "max": 2
+  },
+  "supportedGameVersions": [
+    "1.2.0.9",
+    "1.2.0.8",
+    "1.1.1.7"
+  ],
+  "requiredSymbols": [],
+  "optionalSymbols": [],
+  "dependencies": [],
+  "conflicts": [],
+  "loadBefore": [],
+  "loadAfter": [],
+  "defaultPriority": 1000,
+  "enabledByDefault": true
+}

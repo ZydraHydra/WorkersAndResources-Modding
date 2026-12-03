@@ -1,0 +1,70 @@
+"workshopitem"
+{
+    "appid"           "784150"
+    "publishedfileid" "{PUBLISHED_FILE_ID}"
+    "contentfolder"   "{CONTENT_DIR}"
+    "previewfile"     "{PREVIEW_FILE}"
+    "visibility"      "{VISIBILITY}"
+    "title"           "{WORKSHOP_TITLE}"
+    "description"     "[h1]Comrade, Break the 32-Track Limit Without Overwriting Your Music Mods![/h1]In vanilla WRSR, the engine hardcodes only 32 in-game tracks ([i]track2.xwma[/i]–[i]track33.xwma[/i]). Every Steam Workshop music mod uses those same filenames—so installing two music mods always overwrites the first.
+
+[b]VEB Klangwerk[/b] (a flagship [b]GRML[/b] plugin) removes the 32-track ceiling completely, adds native [b].mp3[/b] and [b].ogg[/b] playback alongside [b].xwma[/b] / [b].wav[/b], scans Vanilla, Steam Workshop mods (including [b].zip[/b] packs), and your local [i]%%LOCALAPPDATA%%\GRML\music\[/i] folder simultaneously without collisions, and gives you a full radio player inside [b]F9[/b].
+
+{EDITION_HEADER}
+Source code & releases: [url=https://github.com/ZydraHydra/WorkersAndResources-Modding]ZydraHydra GitHub[/url]
+
+[b]Alpha Field Dispatch:[/b] Treat this mod as an early [b]Alpha[/b] release. It has been verified on WRSR `1.2.0.8` and `1.2.0.9` and needs broader field testing on large late-game republics. Back up your saves first and report any issues on GitHub!
+
+[h1]Wait - What is a DLL Mod? (Step-by-Step Setup)[/h1][b]Required Item:[/b] [url=https://steamcommunity.com/sharedfiles/filedetails/?id=3846999477]Glorious Republic Mod Loader (GRML)[/url] (Workshop ID: [i]3846999477[/i])
+
+Ordinary Steam Workshop mods only add buildings or vehicles. Because [b]VEBKlangwerk[/b] adds an in-game [b]F9[/b] overlay and hooks into game logic, it needs a [b]Mod Loader[/b] alongside the game. Simply clicking Play in Steam will [b]not[/b] load DLL mods on its own.
+
+Both [b]Glorious Republic Mod Loader (GRML)[/b] and [b]TesmioLoader (v0.4.6+)[/b] automatically find subscribed Steam Workshop DLL mods - [b]no manual file copying required[/b]:
+
+[b]Option A - Glorious Republic Mod Loader (GRML - Recommended):[/b]
+[list=1]
+[*] Subscribe to this mod ([b]VEBKlangwerk[/b]) - Workshop ID [i]{PUBLISHED_FILE_ID}[/i].
+[*] Subscribe to [url=https://steamcommunity.com/sharedfiles/filedetails/?id=3846999477]Glorious Republic Mod Loader (GRML)[/url] ([url=https://github.com/ZydraHydra/GloriousRepublicModLoader]GitHub[/url]).
+[*] Open [b]GloriousRepublicModLoader.exe[/b] from:
+[code]<Your Steam Library>\steamapps\workshop\content\784150\3846999477\GloriousRepublicModLoader.exe[/code]
+(Tip: create a Desktop shortcut or add it to Steam as a Non-Steam Game.)
+[*] Tick [b]VEBKlangwerk[/b], click [b]Launch[/b], and press [b]F9[/b] in-game! (GRML provides the unified F9 Mod Settings hub, OTA offset updates, and automatic savegame backups.)
+[/list]
+[b]Option B - TesmioLoader (v0.4.6+ - Legacy Alternative):[/b]
+[list=1]
+[*] Subscribe to this mod ([b]VEBKlangwerk[/b]) - Workshop ID [i]{PUBLISHED_FILE_ID}[/i].
+[*] Download & extract [url=https://github.com/MaxLegend/TesmioLoader/releases]TesmioLoader (v0.4.6+)[/url] into your WRSR game directory ([url=https://maxlegend.github.io/TesmioLoaderDocs/#/getting-started]Docs[/url]).
+[*] Run [b]tesmiolauncher.exe[/b]. Since v0.4, TesmioLoader automatically scans your Steam Workshop folder and lists subscribed DLL plugins (if your Workshop is in a separate Steam library, set it in the launcher / [i]workshop_path[/i]).
+[*] Tick [b]VEBKlangwerk[/b], launch WRSR, and press [b]F9[/b] in-game!
+[/list]
+(Manual/Non-Steam only: this Workshop item's DLL lives at [code]<Your Steam Library>\steamapps\workshop\content\784150\{PUBLISHED_FILE_ID}\plugins\VEBKlangwerk.dll[/code] -> copy into [code]<Game Dir>\plugins\[/code] if you aren't using Steam Workshop scanning.)
+
+[h1]Operating VEB Klangwerk (In-Game)[/h1][list]
+[*] Press [b]F9[/b] anytime (main menu or in-game) -> [b]VEB Klangwerk[/b] tab.
+[*] [b]Radio Controls:[/b] Use [b]|< Prev[/b], [b]Pause / Resume[/b], [b]>| Next[/b], and [b]Rescan[/b] directly in the overlay.
+[*] [b]Source Packs:[/b] Enable or disable Vanilla Soundtrack, individual Steam Workshop music mods, or GRML Custom Music independently.
+[*] [b]Track Browser:[/b] Search across all packs and click [b]Play[/b] on any track immediately (tracks currently converting from [b].mp3[/b]/[b].ogg[/b] show [b]...[/b] until ready).
+[/list]
+
+[h1]Adding Your Own Music[/h1][list]
+[*] Click [b]Open Music Folder[/b] in the [b]F9[/b] tab (opens [i]%%LOCALAPPDATA%%\GRML\music\[/i]) and drop any [b].xwma[/b], [b].wav[/b], [b].mp3[/b], or [b].ogg[/b] files inside—subfolders and [b].zip[/b] packs are scanned automatically.
+[*] [b]Zero-Stutter Pre-Conversion:[/b] [b].mp3[/b] and [b].ogg[/b] files are decoded in the background on load and cached as temporary PCM [b].wav[/b] files so playback never freezes the game.
+[*] Subscribe to multiple Workshop music packs at once; VEB Klangwerk keeps each pack separate so nothing gets overwritten.
+[/list]
+
+[h1]Five-Year Plan Guarantees (Save-Safe & Important Notes)[/h1][list]
+[*] [b]Do Not Enable Music in GRML Asset Overrides (VFS):[/b] Leave music mods [i]unchecked[/i] in GRML's Asset Overrides (VFS) tab. VEB Klangwerk scans Workshop, ZIP, and local music folders directly—enabling VFS overrides for music files at the same time can cause conflicts or playback issues.
+[*] [b]100% Save-Safe:[/b] Hooks only [i]C3DDLL64.dll[/i] audio loading—zero simulation or save-file modifications.
+[*] [b]Version-Independent:[/b] Uses exported [i]C3DMusicXWMA_*[/i] symbols rather than fragile game offsets.
+[/list]
+
+[h1]Requires GRML[/h1][list]
+[*] Built exclusively for [b]Glorious Republic Mod Loader (GRML)[/b] ([i]loaderApi v2[/i]).
+[/list]{CHANGELOG_SECTION}"
+    "language"        "english"
+    "tags"
+    {
+        "0"               "Script"
+    }
+    "changenote"      "{CHANGENOTE}"
+}

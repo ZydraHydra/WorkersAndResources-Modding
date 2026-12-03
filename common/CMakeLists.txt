@@ -3,6 +3,8 @@ add_library(wrsr_common STATIC
     src/logger.cpp
     src/offsets.cpp
     src/pe_utils.cpp
+    src/string_util.cpp
+    src/zip_reader.cpp
 )
 
 target_include_directories(wrsr_common PUBLIC

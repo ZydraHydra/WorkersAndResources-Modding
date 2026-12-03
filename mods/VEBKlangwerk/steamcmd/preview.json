@@ -1,0 +1,13 @@
+{
+  "gameVersionBadge": "WRSR 1.2.0.9",
+  "hotkeyBadge": "GRML + F9",
+  "title": "VEB KLANGWERK",
+  "subtitle": "Unlimited collision-free soundtrack expansion & F9 radio player",
+  "artwork": "artwork.png",
+  "icon": "VEBKlangwerk",
+  "tags": [
+    "Unlimited Tracks",
+    "No Mod Collisions",
+    "F9 Radio Player"
+  ]
+}

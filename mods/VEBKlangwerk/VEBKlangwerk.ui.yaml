@@ -1,0 +1,56 @@
+tabTitle: VEB Klangwerk
+iniFile: VEBKlangwerk.ini
+mainMenuAvailable: true
+controls:
+  - type: header
+    label: Broadcast Settings
+  - type: bool
+    section: General
+    key: enabled
+    label: Enable VEB Klangwerk
+    default: true
+    tooltip: "Master toggle for VEB Klangwerk soundtrack expansion."
+  - type: bool
+    section: General
+    key: shuffle
+    label: Shuffle (No Repeats)
+    default: true
+    tooltip: "Plays every enabled track once (Fisher-Yates shuffle) before reshuffling."
+  - type: bool
+    section: General
+    key: include_vanilla
+    label: Include Vanilla Soundtrack
+    default: true
+    tooltip: "Include the base game's media_soviet/Music tracks in the playlist."
+  - type: bool
+    section: General
+    key: replace_menu_track
+    label: Replace Main Menu Music
+    default: false
+    tooltip: "When enabled, main menu music (track1.xwma) also draws from your active playlist."
+  - type: bool
+    section: General
+    key: skip_vanilla_dupes
+    label: Skip Vanilla Duplicates in Packs
+    default: true
+    tooltip: "Uses file size + FNV-1a 64-bit hash to skip unchanged copies of vanilla tracks bundled inside Workshop packs."
+  - type: header
+    label: Music Sources
+  - type: bool
+    section: General
+    key: auto_scan_workshop
+    label: Auto-Scan Steam Workshop Mods
+    default: true
+    tooltip: "Automatically discover .xwma, .wav, .mp3, and .ogg music (including .zip packs) from subscribed Steam Workshop mods without filename collisions."
+  - type: bool
+    section: General
+    key: auto_scan_appdata
+    label: Auto-Scan GRML/music Folder
+    default: true
+    tooltip: 'Automatically scan %LOCALAPPDATA%\GRML\music\ for your own .xwma, .wav, .mp3, and .ogg files.'
+  - type: string
+    section: Sources
+    key: extra_dirs
+    label: Extra Music Directories (;-separated)
+    default: ""
+    tooltip: 'Semicolon-separated (;) list of extra folders to scan recursively for .xwma, .wav, .mp3, and .ogg files. Example: D:\Music\Soviet;E:\Audio\GDR'
