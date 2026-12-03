@@ -10,7 +10,7 @@
 
 ![VEB Klangwerk](steamcmd/previewimage.png)
 
-![VEB Klangwerk In-Game F9 Radio Player](docs/screenshot_f9.jpg)
+![VEB Klangwerk In-Game F9 Music Player](docs/screenshot_f9.jpg)
 
 ---
 
@@ -28,7 +28,7 @@
 - **Unlimited Track Pool & Native MP3/OGG Support:** Bypasses `SOVIET64.exe`'s hardcoded `track2.xwma`–`track33.xwma` limit by intercepting `C3DDLL64.dll` (`C3DMusicXWMA_LoadMusic`) and serving `.xwma`, `.wav`, `.mp3`, and `.ogg` tracks seamlessly.
 - **Background Pre-Conversion & Caching:** `.mp3` and `.ogg` tracks in enabled packs are decoded on a background worker thread on load into a temporary 44.1 kHz 16-bit stereo PCM `.wav` cache (`%LOCALAPPDATA%\GRML\cache\veb_klangwerk\pcm\`) so gameplay never stutters. While a track is still converting, its `Play` button shows `...` and playback safely falls back to a ready/vanilla track until conversion finishes.
 - **Zero Workshop Overwrite Collisions:** Traditional music mods all ship `track1.xwma`–`track33.xwma` and overwrite each other. VEB Klangwerk indexes each Workshop mod (including `.zip` packs) as its own independent **Source Pack**, skips duplicate vanilla tracks and empty/0-byte stub files automatically, and lets you enable as many packs simultaneously as you want.
-- **In-Game `F9` Radio Player:**
+- **In-Game `F9` Music Player:**
   - **Now Playing** banner with track title, source pack, duration, format/sample rate, and live status (`[ON AIR]`, `[PAUSED]`, `[READY]`).
   - **Transport Controls:** `|< Prev`, `Pause` / `Resume`, `>| Next`, `Rescan`, and `Open Music Folder`.
   - **SOURCE PACKS Table:** Toggle individual packs (Vanilla Soundtrack, each Steam Workshop music mod, GRML Custom Music) on or off, or filter the track browser to a specific pack (`Show All` / `Open` / `All`).

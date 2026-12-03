@@ -4,7 +4,7 @@
   "name": "VEB Klangwerk",
   "version": "1.0.0",
   "author": "ZydraHydra",
-  "description": "Unlimited collision-free soundtrack expansion (.xwma, .wav, .mp3, .ogg, .zip) & in-game F9 radio player for GRML.",
+  "description": "Unlimited collision-free soundtrack expansion (.xwma, .wav, .mp3, .ogg, .zip) & in-game F9 music player for GRML.",
   "dll": "VEBKlangwerk.dll",
   "loaderApi": {
     "min": 2,

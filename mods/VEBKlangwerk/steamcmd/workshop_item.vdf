@@ -8,7 +8,7 @@
     "title"           "{WORKSHOP_TITLE}"
     "description"     "[h1]Comrade, Break the 32-Track Limit Without Overwriting Your Music Mods![/h1]In vanilla WRSR, the engine hardcodes only 32 in-game tracks ([i]track2.xwma[/i]–[i]track33.xwma[/i]). Every Steam Workshop music mod uses those same filenames—so installing two music mods always overwrites the first.
 
-[b]VEB Klangwerk[/b] (a flagship [b]GRML[/b] plugin) removes the 32-track ceiling completely, adds native [b].mp3[/b] and [b].ogg[/b] playback alongside [b].xwma[/b] / [b].wav[/b], scans Vanilla, Steam Workshop mods (including [b].zip[/b] packs), and your local [i]%%LOCALAPPDATA%%\GRML\music\[/i] folder simultaneously without collisions, and gives you a full radio player inside [b]F9[/b].
+[b]VEB Klangwerk[/b] (a flagship [b]GRML[/b] plugin) removes the 32-track ceiling completely, adds native [b].mp3[/b] and [b].ogg[/b] playback alongside [b].xwma[/b] / [b].wav[/b], scans Vanilla, Steam Workshop mods (including [b].zip[/b] packs), and your local [i]%%LOCALAPPDATA%%\GRML\music\[/i] folder simultaneously without collisions, and gives you a full music player inside [b]F9[/b].
 
 {EDITION_HEADER}
 Source code & releases: [url=https://github.com/ZydraHydra/WorkersAndResources-Modding]ZydraHydra GitHub[/url]
