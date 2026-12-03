@@ -18,6 +18,10 @@ if (-not (Test-Path $TplPath)) { throw "Base template not found: $TplPath" }
 if (-not (Test-Path $SectionsPath)) { throw "Mod workshop sections not found: $SectionsPath" }
 
 $sec = Get-Content $SectionsPath -Raw -Encoding UTF8 | ConvertFrom-Json
+if ($sec.PSObject.Properties['grmlOnly'] -and $sec.grmlOnly -eq $true) {
+    $TplPath = Join-Path $Root "templates\workshop_description_grml.vdf.tpl"
+}
+if (-not (Test-Path $TplPath)) { throw "Base template not found: $TplPath" }
 $tpl = Get-Content $TplPath -Raw -Encoding UTF8
 
 $tpl = $tpl -replace '\{MOD_NAME\}', $Mod
