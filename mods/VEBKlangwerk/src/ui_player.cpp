@@ -23,11 +23,19 @@ namespace {
 constexpr const char* kPluginId = "zydrahydra.veb_klangwerk";
 
 struct UiState {
-    char        searchBuf[128]{};
-    char        extraDirsBuf[512]{};
-    bool        extraDirsInit = false;
-    std::string filterPackId;
-    std::string filterPackName;
+    char                     searchBuf[128]{};
+    char                     extraDirsBuf[512]{};
+    bool                     extraDirsInit = false;
+    std::string              filterPackId;
+    std::string              filterPackName;
+    uint64_t                 lastUiVersion = 0;
+    NowPlayingInfo           nowPlaying;
+    size_t                   activeCnt     = 0;
+    size_t                   totalCnt      = 0;
+    size_t                   dupesSkip     = 0;
+    size_t                   convPend      = 0;
+    std::vector<PackInfo>    packs;
+    std::vector<TrackUiItem> tracks;
 };
 
 UiState g_uiState;
@@ -98,14 +106,27 @@ void GRML_CALL renderPlayerTab(const GrmlUiApi* ui, void* /*userData*/)
     auto& playlist = PlaylistManager::instance();
     auto& audio    = AudioHooks::instance();
 
-    const NowPlayingInfo np        = playlist.getNowPlaying();
-    const bool           paused    = audio.isPaused();
-    const bool           playing   = audio.isPlaying();
-    const size_t         activeCnt  = playlist.getActiveTrackCount();
-    const size_t         totalCnt   = playlist.getTotalTrackCount();
-    const size_t         dupesSkip  = playlist.getSkippedVanillaDupes();
-    const size_t         convPend   = playlist.getPendingConversions();
-    const auto           packs      = playlist.getPacksSnapshot();
+    const uint64_t curVer = playlist.getUiVersion();
+    if (curVer != g_uiState.lastUiVersion) {
+        g_uiState.nowPlaying    = playlist.getNowPlaying();
+        g_uiState.activeCnt     = playlist.getActiveTrackCount();
+        g_uiState.totalCnt      = playlist.getTotalTrackCount();
+        g_uiState.dupesSkip     = playlist.getSkippedVanillaDupes();
+        g_uiState.convPend      = playlist.getPendingConversions();
+        g_uiState.packs         = playlist.getPacksSnapshot();
+        g_uiState.tracks        = playlist.getTracksUiSnapshot();
+        g_uiState.lastUiVersion = curVer;
+    }
+
+    const NowPlayingInfo& np        = g_uiState.nowPlaying;
+    const bool            paused    = audio.isPaused();
+    const bool            playing   = audio.isPlaying();
+    const size_t          activeCnt = g_uiState.activeCnt;
+    const size_t          totalCnt  = g_uiState.totalCnt;
+    const size_t          dupesSkip = g_uiState.dupesSkip;
+    const size_t          convPend  = g_uiState.convPend;
+    const auto&           packs     = g_uiState.packs;
+    const bool            rescanning = playlist.isRescanning();
 
     // ── 1. Now Playing & Transport Console ────────────────────────────────────
     if (!cfg.enabled) {
@@ -160,7 +181,9 @@ void GRML_CALL renderPlayerTab(const GrmlUiApi* ui, void* /*userData*/)
     ui->TextColored(0x4A505AFF, " | ");
     ui->SameLine();
 
-    if (ui->Button("Rescan")) playlist.rescan();
+    if (rescanning && ui->BeginDisabled) ui->BeginDisabled(1);
+    if (ui->Button(rescanning ? "Scanning..." : "Rescan")) playlist.rescanAsync();
+    if (rescanning && ui->EndDisabled) ui->EndDisabled();
     if (ui->SetItemTooltip) ui->SetItemTooltip("Rescan Vanilla, Workshop, and GRML/music folders");
 
     ui->SameLine();
@@ -301,7 +324,7 @@ void GRML_CALL renderPlayerTab(const GrmlUiApi* ui, void* /*userData*/)
 
         if (changed) cfgMgr.save();
         if (needRescan) {
-            playlist.rescan();
+            playlist.rescanAsync();
         } else if (poolChanged) {
             playlist.rebuildPool();
         }
@@ -403,7 +426,7 @@ void GRML_CALL renderPlayerTab(const GrmlUiApi* ui, void* /*userData*/)
             ui->TextColored(0xFFD966FF, " [%s]", g_uiState.filterPackName.c_str());
         }
 
-        const auto tracks = playlist.getTracksUiSnapshot();
+        const auto& tracks = g_uiState.tracks;
         if (ui->BeginTable("##veb_tracks", 5,
                            GRML_TABLE_BORDERS | GRML_TABLE_ROW_BG | GRML_TABLE_RESIZABLE | GRML_TABLE_SCROLL_Y)) {
             ui->TableSetupColumn("Play", 54.0f);

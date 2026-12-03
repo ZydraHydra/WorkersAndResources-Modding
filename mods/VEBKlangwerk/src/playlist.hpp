@@ -2,6 +2,7 @@
 
 #include "music_scanner.hpp"
 
+#include <atomic>
 #include <condition_variable>
 #include <cstdint>
 #include <mutex>
@@ -38,6 +39,8 @@ public:
     static PlaylistManager& instance();
 
     void rescan();
+    void rescanAsync();
+    bool isRescanning() const noexcept;
     void rebuildPool();
     void shutdown();
 
@@ -55,6 +58,7 @@ public:
     bool resolveVirtualPathW(const wchar_t* path, wchar_t* outBuf, size_t cap);
 
     // UI snapshots (thread-safe copies)
+    uint64_t                 getUiVersion() const noexcept;
     NowPlayingInfo           getNowPlaying() const;
     std::vector<PackInfo>    getPacksSnapshot() const;
     std::vector<TrackUiItem> getTracksUiSnapshot() const;
@@ -66,11 +70,13 @@ private:
     PlaylistManager();
     ~PlaylistManager();
 
+    void applyScanResult(ScanResult scanned);
     void rebuildPoolLocked();
     void refillBagLocked();
     void ensureWorkerStartedLocked();
     void queueAllUncachedLocked();
     void workerLoop();
+    void bumpUiVersion() noexcept;
 
     std::wstring getCachedWavPath(const TrackEntry& track) const;
     bool         isTrackReadyOnDisk(const TrackEntry& track) const;
@@ -79,6 +85,8 @@ private:
     std::mt19937            rng_;
     std::vector<PackInfo>   packs_;
     std::vector<TrackEntry> tracks_;
+    std::vector<uint8_t>    trackReady_;
+    std::vector<std::wstring> cachedWavPaths_;
     size_t                  skippedVanillaDupes_ = 0;
     std::vector<uint32_t>   activePool_;
     std::vector<uint32_t>   bag_;
@@ -90,6 +98,9 @@ private:
 
     std::wstring            pcmCacheDir_;
     std::thread             worker_;
+    std::thread             rescanThread_;
+    std::atomic<bool>       rescanning_{false};
+    std::atomic<uint64_t>   uiVersion_{1};
     std::condition_variable workerCv_;
     bool                    workerStop_ = false;
     bool                    workerActive_ = false;

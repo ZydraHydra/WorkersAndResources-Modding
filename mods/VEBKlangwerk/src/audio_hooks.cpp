@@ -96,7 +96,6 @@ void triggerMenuPlaybackIfNeeded()
     if (!g_host || !g_host->wrsr || !g_host->wrsr->IsInGame) return;
     if (g_host->wrsr->IsInGame() != 0) return;
 
-    Sleep(40);
     detourLoadMusic("music/track2.xwma");
     if (g_origPlay) {
         detourPlay(true, 1000);

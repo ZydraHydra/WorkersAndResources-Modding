@@ -1,5 +1,11 @@
 # Changelog
 
+## Unreleased
+
+- Cache track readiness and PCM cache paths in memory and version UI snapshots (`uiVersion_`) so `F9` `renderPlayerTab()` avoids per-frame `GetFileAttributesW` disk stats, `mutex_` contention, and vector copies.
+- Move `Rescan` / `Apply & Rescan` (`PlaylistManager::rescanAsync()`) onto a background thread with a disabled `"Scanning..."` button state.
+- Remove synchronous `Sleep(40)` from `triggerMenuPlaybackIfNeeded()` on the UI/render thread.
+
 ## 1.0.0
 
 - Initial release of **VEB Klangwerk** (`loaderApi` v2, GRML-only).

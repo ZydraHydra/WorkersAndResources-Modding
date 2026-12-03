@@ -116,6 +116,19 @@ void PlaylistManager::shutdown()
     if (worker_.joinable()) {
         worker_.join();
     }
+    if (rescanThread_.joinable()) {
+        rescanThread_.join();
+    }
+}
+
+void PlaylistManager::bumpUiVersion() noexcept
+{
+    uiVersion_.fetch_add(1, std::memory_order_release);
+}
+
+uint64_t PlaylistManager::getUiVersion() const noexcept
+{
+    return uiVersion_.load(std::memory_order_acquire);
 }
 
 std::wstring PlaylistManager::getCachedWavPath(const TrackEntry& track) const
@@ -150,7 +163,7 @@ void PlaylistManager::queueAllUncachedLocked()
     // Queue in bag order so upcoming tracks convert first
     for (size_t i = 0; i < bag_.size(); ++i) {
         const uint32_t id = bag_[(bagPos_ + i) % bag_.size()];
-        if (id < tracks_.size() && needsTranscode(tracks_[id]) && !isTrackReadyOnDisk(tracks_[id])) {
+        if (id < tracks_.size() && id < trackReady_.size() && needsTranscode(tracks_[id]) && !trackReady_[id]) {
             convertQueue_.push_back(id);
         }
     }
@@ -168,7 +181,10 @@ void PlaylistManager::workerLoop()
 
         {
             std::unique_lock lock(mutex_);
-            workerActive_ = false;
+            if (workerActive_) {
+                workerActive_ = false;
+                bumpUiVersion();
+            }
             workerCv_.wait(lock, [this] {
                 return workerStop_ || !convertQueue_.empty();
             });
@@ -179,36 +195,94 @@ void PlaylistManager::workerLoop()
             if (targetId >= tracks_.size()) continue;
 
             trackCopy     = tracks_[targetId];
-            dstPath       = getCachedWavPath(trackCopy);
+            dstPath       = (targetId < cachedWavPaths_.size()) ? cachedWavPaths_[targetId] : getCachedWavPath(trackCopy);
             workerActive_ = true;
+            bumpUiVersion();
         }
 
         if (needsTranscode(trackCopy) && !isTrackReadyOnDisk(trackCopy) && !dstPath.empty()) {
             std::string err;
-            if (!AudioDecoder::decodeToWavFile(trackCopy.fullPath, dstPath, err)) {
+            const bool  ok = AudioDecoder::decodeToWavFile(trackCopy.fullPath, dstPath, err);
+            {
                 std::lock_guard lock(mutex_);
-                std::erase(activePool_, trackCopy.id);
-                std::erase(bag_, trackCopy.id);
-                if (bagPos_ > bag_.size()) bagPos_ = bag_.size();
+                if (trackCopy.id < tracks_.size() && tracks_[trackCopy.id].fullPath == trackCopy.fullPath) {
+                    if (ok) {
+                        if (trackCopy.id < trackReady_.size()) {
+                            trackReady_[trackCopy.id] = 1;
+                        }
+                    } else {
+                        std::erase(activePool_, trackCopy.id);
+                        std::erase(bag_, trackCopy.id);
+                        if (bagPos_ > bag_.size()) bagPos_ = bag_.size();
+                    }
+                    bumpUiVersion();
+                }
+            }
+        } else {
+            std::lock_guard lock(mutex_);
+            if (trackCopy.id < tracks_.size() && tracks_[trackCopy.id].fullPath == trackCopy.fullPath &&
+                trackCopy.id < trackReady_.size() && !trackReady_[trackCopy.id]) {
+                trackReady_[trackCopy.id] = 1;
+                bumpUiVersion();
             }
         }
     }
 }
 
-void PlaylistManager::rescan()
+void PlaylistManager::applyScanResult(ScanResult scanned)
 {
-    const ModConfig cfgCopy = ConfigManager::instance().data();
-    ScanResult scanned      = MusicScanner::scanAll(cfgCopy);
+    std::vector<uint8_t>      ready(scanned.tracks.size(), 1);
+    std::vector<std::wstring> wavPaths(scanned.tracks.size());
+    for (size_t i = 0; i < scanned.tracks.size(); ++i) {
+        const auto& t = scanned.tracks[i];
+        if (needsTranscode(t)) {
+            wavPaths[i] = getCachedWavPath(t);
+            const DWORD attrs = wavPaths[i].empty() ? INVALID_FILE_ATTRIBUTES : GetFileAttributesW(wavPaths[i].c_str());
+            ready[i] = (attrs != INVALID_FILE_ATTRIBUTES && (attrs & FILE_ATTRIBUTE_DIRECTORY) == 0) ? 1 : 0;
+        }
+    }
 
     std::lock_guard lock(mutex_);
     packs_               = std::move(scanned.packs);
     tracks_              = std::move(scanned.tracks);
+    trackReady_          = std::move(ready);
+    cachedWavPaths_      = std::move(wavPaths);
     skippedVanillaDupes_ = scanned.skippedVanillaDupes;
     history_.clear();
     pendingTrackId_.reset();
     pendingRetries_ = 0;
     rebuildPoolLocked();
     queueAllUncachedLocked();
+    bumpUiVersion();
+}
+
+void PlaylistManager::rescan()
+{
+    const ModConfig cfgCopy = ConfigManager::instance().data();
+    applyScanResult(MusicScanner::scanAll(cfgCopy));
+}
+
+void PlaylistManager::rescanAsync()
+{
+    if (rescanning_.exchange(true, std::memory_order_acq_rel)) {
+        return;
+    }
+    if (rescanThread_.joinable()) {
+        rescanThread_.join();
+    }
+    bumpUiVersion();
+    rescanThread_ = std::thread([this]() {
+        const ModConfig cfgCopy = ConfigManager::instance().data();
+        ScanResult      scanned = MusicScanner::scanAll(cfgCopy);
+        applyScanResult(std::move(scanned));
+        rescanning_.store(false, std::memory_order_release);
+        bumpUiVersion();
+    });
+}
+
+bool PlaylistManager::isRescanning() const noexcept
+{
+    return rescanning_.load(std::memory_order_acquire);
 }
 
 void PlaylistManager::rebuildPool()
@@ -216,6 +290,7 @@ void PlaylistManager::rebuildPool()
     std::lock_guard lock(mutex_);
     rebuildPoolLocked();
     queueAllUncachedLocked();
+    bumpUiVersion();
 }
 
 void PlaylistManager::rebuildPoolLocked()
@@ -249,8 +324,8 @@ void PlaylistManager::refillBagLocked()
 bool PlaylistManager::isTrackReady(uint32_t trackId) const
 {
     std::lock_guard lock(mutex_);
-    if (trackId >= tracks_.size()) return false;
-    return isTrackReadyOnDisk(tracks_[trackId]);
+    if (trackId >= trackReady_.size()) return false;
+    return trackReady_[trackId] != 0;
 }
 
 bool PlaylistManager::isConverting() const
@@ -277,6 +352,7 @@ std::optional<std::string> PlaylistManager::onLoadMusicRequested(const char* ori
             nowPlaying_.title    = originalPath;
             nowPlaying_.packName = "Vanilla";
         }
+        bumpUiVersion();
         return std::nullopt;
     }
 
@@ -300,6 +376,7 @@ std::optional<std::string> PlaylistManager::onLoadMusicRequested(const char* ori
                 break;
             }
         }
+        bumpUiVersion();
         return std::nullopt;
     }
 
@@ -307,7 +384,7 @@ std::optional<std::string> PlaylistManager::onLoadMusicRequested(const char* ori
     bool                    recordHistory = true;
 
     if (pendingTrackId_.has_value()) {
-        if (*pendingTrackId_ < tracks_.size() && isTrackReadyOnDisk(tracks_[*pendingTrackId_])) {
+        if (*pendingTrackId_ < tracks_.size() && *pendingTrackId_ < trackReady_.size() && trackReady_[*pendingTrackId_] != 0) {
             chosenId      = *pendingTrackId_;
             recordHistory = false;
         }
@@ -318,7 +395,7 @@ std::optional<std::string> PlaylistManager::onLoadMusicRequested(const char* ori
         for (size_t probe = 0; probe < bag_.size(); ++probe) {
             if (bagPos_ >= bag_.size()) refillBagLocked();
             const uint32_t cand = bag_[bagPos_++];
-            if (cand < tracks_.size() && isTrackReadyOnDisk(tracks_[cand])) {
+            if (cand < tracks_.size() && cand < trackReady_.size() && trackReady_[cand] != 0) {
                 chosenId = cand;
                 break;
             }
@@ -334,6 +411,7 @@ std::optional<std::string> PlaylistManager::onLoadMusicRequested(const char* ori
             nowPlaying_.title    = originalPath;
             nowPlaying_.packName = "Vanilla (converting...)";
         }
+        bumpUiVersion();
         return std::nullopt;
     }
 
@@ -355,6 +433,7 @@ std::optional<std::string> PlaylistManager::onLoadMusicRequested(const char* ori
     nowPlaying_.sampleRate  = track.sampleRate;
     nowPlaying_.channels    = track.channels;
     nowPlaying_.isMenuTrack = isMenuReq;
+    bumpUiVersion();
 
     const std::string virtExt = needsTranscode(track) ? ".wav" : track.ext;
     return "music/" + std::string(kTokenPrefixA) + std::to_string(track.id) + virtExt;
@@ -376,7 +455,7 @@ void PlaylistManager::requestPrevious()
 void PlaylistManager::requestSpecific(uint32_t trackId)
 {
     std::lock_guard lock(mutex_);
-    if (trackId < tracks_.size() && isTrackReadyOnDisk(tracks_[trackId])) {
+    if (trackId < tracks_.size() && trackId < trackReady_.size() && trackReady_[trackId] != 0) {
         pendingTrackId_ = trackId;
         pendingRetries_ = 3;
     }
@@ -405,7 +484,9 @@ bool PlaylistManager::resolveVirtualPathW(const wchar_t* path, wchar_t* outBuf, 
     }
 
     const TrackEntry&  track  = tracks_[id];
-    const std::wstring target = needsTranscode(track) ? getCachedWavPath(track) : track.fullPath;
+    const std::wstring target = needsTranscode(track)
+        ? ((id < cachedWavPaths_.size() && !cachedWavPaths_[id].empty()) ? cachedWavPaths_[id] : getCachedWavPath(track))
+        : track.fullPath;
     if (target.empty() || target.size() + 1 > cap) return false;
 
     std::wmemcpy(outBuf, target.c_str(), target.size() + 1);
@@ -429,8 +510,9 @@ std::vector<TrackUiItem> PlaylistManager::getTracksUiSnapshot() const
     std::lock_guard lock(mutex_);
     std::vector<TrackUiItem> out;
     out.reserve(tracks_.size());
-    for (const auto& t : tracks_) {
-        out.push_back({t, isTrackReadyOnDisk(t)});
+    for (size_t i = 0; i < tracks_.size(); ++i) {
+        const bool ready = (i < trackReady_.size()) ? (trackReady_[i] != 0) : true;
+        out.push_back({tracks_[i], ready});
     }
     return out;
 }
