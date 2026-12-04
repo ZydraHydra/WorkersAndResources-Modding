@@ -1,0 +1,37 @@
+{
+  "schema_version": 2,
+  "id": "shadoweconomy",
+  "name": "Shadow Economy",
+  "version": "1.0.0",
+  "dll": "ShadowEconomy.dll",
+  "author": "tuefekci",
+  "description": "Systemic black-market economy, idle vehicle chop-shop, corrupt bureaucracy, competence-gated police bribery, and prison jailbreaks.",
+  "supportedGameVersions": ["1.2.0.9", "1.2.0.8"],
+  "required_offsets": [
+    "in_game_flag",
+    "sim_step",
+    "game_date_day",
+    "person_vector",
+    "buildings_vector",
+    "world_vehicles_off",
+    "player_treasury"
+  ],
+  "optional_offsets": [
+    "world_crime_cases_off",
+    "crime_commit",
+    "crime_delete_case",
+    "discard_vehicle_uncredited",
+    "drain_veh_delete_queue",
+    "create_vehicle",
+    "personal_car_assign",
+    "detach_personal_car",
+    "notif_msg_init",
+    "notif_rebuild_popups",
+    "game_operator_new",
+    "notif_vec_insert",
+    "world_notif_vec_off",
+    "tourism_usd_ledger",
+    "ResearchManager",
+    "world_crime_enabled_off"
+  ]
+}

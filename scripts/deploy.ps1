@@ -62,7 +62,7 @@ if (-not $grmlPluginsDir -and $grmlDir) {
     $grmlPluginsDir = Join-Path $grmlDir "plugins"
 }
 if (-not $grmlPluginsDir) {
-    foreach ($sub in @("build\$($Config.ToLower())\bin", "build\$($Config.ToLower())")) {
+    foreach ($sub in @("build\$($Config.ToLower())\bin", "build\$($Config.ToLower())", "build\cmake\bin")) {
         $cand = Join-Path (Split-Path $Root -Parent) "GloriousRepublicModLoader\$sub"
         if (Test-Path $cand) {
             $grmlPluginsDir = Join-Path $cand "plugins"
@@ -155,13 +155,20 @@ foreach ($m in $modNames) {
         if (Test-Path $UiYamlSrc) {
             Copy-Item $UiYamlSrc $TargetDir -Force
         }
+        $VfsSrc = Join-Path $BuildDir "vfs"
+        if (-not (Test-Path $VfsSrc)) {
+            $VfsSrc = Join-Path $Root "mods\$m\vfs"
+        }
+        if (Test-Path $VfsSrc) {
+            Copy-Item $VfsSrc $TargetDir -Recurse -Force
+        }
         $IniDest   = Join-Path $TargetDir "$m.ini"
         $iniCopied = $false
-        if ((Test-Path $IniSrc) -and -not (Test-Path $IniDest)) {
-            Copy-Item $IniSrc $IniDest
+        if (Test-Path $IniSrc) {
+            Copy-Item $IniSrc $IniDest -Force
             $iniCopied = $true
         }
         Write-Host "✓ Deployed $m (WRSR $gv) -> $TargetDir" -ForegroundColor Green
-        if ($iniCopied) { Write-Host "  $m.ini (created)" }
+        if ($iniCopied) { Write-Host "  $m.ini (updated)" }
     }
 }

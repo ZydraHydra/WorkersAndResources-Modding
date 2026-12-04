@@ -1,0 +1,71 @@
+"workshopitem"
+{
+    "appid"           "784150"
+    "publishedfileid" "{PUBLISHED_FILE_ID}"
+    "contentfolder"   "{CONTENT_DIR}"
+    "previewfile"     "{PREVIEW_FILE}"
+    "visibility"      "{VISIBILITY}"
+    "title"           "{WORKSHOP_TITLE}"
+    "description"     "[h1]Comrade, a Shadow Economy Is Growing Beneath the Republic![/h1][b]Shadow Economy[/b] ([i]shadoweconomy[/i]) turns republic-wide disloyalty, unguarded logistics, and underpaid officials into a living underground economy for [b]Glorious Republic Mod Loader (GRML)[/b].
+
+Instead of abstract modifiers, specific citizens living near your shops, warehouses, factories, and Customs Houses quietly skim goods and siphon dirty USD into private off-book stashes. As they climb five criminal tiers—from [i]Petty Pilferer[/i] to [i]Smuggler Kingpin[/i]—they satisfy their own needs at 100%, strip or steal idle trucks sitting in unguarded depots and Technical Offices, bribe disloyal bureaucrats to forge car registrations, shake down corrupt police detectives mid-investigation, and even buy their way out of Prison.
+
+[b]Difficulty & Balance Warning:[/b] This mod is [b]hard[/b]—criminals will [b]steal everything they can get their hands on[/b] in unguarded areas (even when buildings have no active workers). Best experienced on a [b]new or growing republic[/b]; on large late-game saves, use the one-click [b]Light[/b] / [b]Standard[/b] / [b]Hardcore[/b] / [b]Chaos[/b] profiles in [b]F9[/b] (or lower [i]Initial Network (%)[/i] to 3–5%) to dial in the challenge!
+
+{EDITION_HEADER}
+Source code & releases: [url=https://github.com/ZydraHydra/WorkersAndResources-Modding]ZydraHydra GitHub[/url]
+
+[b]Alpha Field Dispatch:[/b] Treat this mod as an early [b]Alpha[/b] release. It has been verified on WRSR `1.2.0.8` and `1.2.0.9` and needs broader field testing on large late-game republics. Back up your saves first and report any issues on GitHub!
+
+[h1]Wait - What is a DLL Mod? (Step-by-Step Setup)[/h1][b]Required Item:[/b] [url=https://steamcommunity.com/sharedfiles/filedetails/?id=3846999477]Glorious Republic Mod Loader (GRML)[/url] (Workshop ID: [i]3846999477[/i])
+
+Ordinary Steam Workshop mods only add buildings or vehicles. Because [b]ShadowEconomy[/b] adds an in-game [b]F9[/b] overlay and hooks into game logic, it needs a [b]Mod Loader[/b] alongside the game. Simply clicking Play in Steam will [b]not[/b] load DLL mods on its own.
+
+Both [b]Glorious Republic Mod Loader (GRML)[/b] and [b]TesmioLoader (v0.4.6+)[/b] automatically find subscribed Steam Workshop DLL mods - [b]no manual file copying required[/b]:
+
+[b]Option A - Glorious Republic Mod Loader (GRML - Recommended):[/b]
+[list=1]
+[*] Subscribe to this mod ([b]ShadowEconomy[/b]) - Workshop ID [i]{PUBLISHED_FILE_ID}[/i].
+[*] Subscribe to [url=https://steamcommunity.com/sharedfiles/filedetails/?id=3846999477]Glorious Republic Mod Loader (GRML)[/url] ([url=https://github.com/ZydraHydra/GloriousRepublicModLoader]GitHub[/url]).
+[*] Open [b]GloriousRepublicModLoader.exe[/b] from:
+[code]<Your Steam Library>\steamapps\workshop\content\784150\3846999477\GloriousRepublicModLoader.exe[/code]
+(Tip: create a Desktop shortcut or add it to Steam as a Non-Steam Game.)
+[*] Tick [b]ShadowEconomy[/b], click [b]Launch[/b], and press [b]F9[/b] in-game! (GRML provides the unified F9 Mod Settings hub, OTA offset updates, and automatic savegame backups.)
+[/list]
+[b]Option B - TesmioLoader (v0.4.6+ - Legacy Alternative):[/b]
+[list=1]
+[*] Subscribe to this mod ([b]ShadowEconomy[/b]) - Workshop ID [i]{PUBLISHED_FILE_ID}[/i].
+[*] Download & extract [url=https://github.com/MaxLegend/TesmioLoader/releases]TesmioLoader (v0.4.6+)[/url] into your WRSR game directory ([url=https://maxlegend.github.io/TesmioLoaderDocs/#/getting-started]Docs[/url]).
+[*] Run [b]tesmiolauncher.exe[/b]. Since v0.4, TesmioLoader automatically scans your Steam Workshop folder and lists subscribed DLL plugins (if your Workshop is in a separate Steam library, set it in the launcher / [i]workshop_path[/i]).
+[*] Tick [b]ShadowEconomy[/b], launch WRSR, and press [b]F9[/b] in-game!
+[/list]
+(Manual/Non-Steam only: this Workshop item's DLL lives at [code]<Your Steam Library>\steamapps\workshop\content\784150\{PUBLISHED_FILE_ID}\plugins\ShadowEconomy.dll[/code] -> copy into [code]<Game Dir>\plugins\[/code] if you aren't using Steam Workshop scanning.)
+
+[h1]How the Underground Loop Works[/h1][list]
+[*] [b]5-Tier Syndicate & Virtual Smuggling Fleet:[/b] Disloyal citizens skim goods within 1,200m of home (Tier 5 Kingpins with <45% loyalty can skim Customs Houses). Rich Tier 5 Kingpins reinvest dirty USD into a virtual fleet (up to 10 trucks), snowballing loads (up to 11x) and adding +1,500m range per truck! Staffed Police Stations & Secret Police suppress skimming by 75%+ within 600m. Tourist Hotels & [i]Westpaket[/i] Western ties grant Tier 3+ fences a +25% USD laundering bonus.
+[*] [b]2. Idle-Vehicle Chop-Shop:[/b] Only vehicles parked in a Construction Office, Depot, Technical Office, or Scrapyard with no assigned line and idle for >= 14 days are targeted. Tier 3 fences strip them for parts (50%–100% wear & tear); Tier 4+ lieutenants steal whole vehicles uncredited into the Chop-Shop Ledger or virtual smuggling fleet.
+[*] [b]3. Corrupt Bureaucracy & Grey Cars:[/b] Fencing chop-shop cars requires a disloyal official (<50% loyalty) in City Hall, Courthouse, Police Station, or Secret Police to forge papers ($150 fee), plus an open residential parking slot. Tier 5 Kingpins also import Western luxury cars at exact player USD prices, and owning a personal car extends smuggling reach 2.5x to factories and border Customs Houses.
+[*] [b]4. Competence-Gated Bribery & Jailbreaks:[/b] Disloyal police officers only extort bribes ($200 / $750 / $2,500) once an investigation reaches >= 50% progress, burying the case before Courthouse trial. Convicted criminals forfeit their stash, 50% of dirty USD, and personal cars—though Tier 5 Kingpins can bribe disloyal prison guards ($2,500) to escape, triggering a HUD alert.
+[/list]
+[h1]Party HQ Research & Controls[/h1]Research [i]MVD: Shadow Economy Doctrine[/i] in-game to unlock three mutually-exclusive [b]Ministry Directives[/b] ([i]Corrupt Tolerance[/i], [i]Routine Policing[/i], or [i]Anti-Smuggling Taskforce[/i]), or press [b]F9[/b] to tune every threshold.
+
+[h1]Save-Safe Sidecar Persistence[/h1][list]
+[*] All syndicate, black-market USD, and chop-shop state is stored externally in [i]%LOCALAPPDATA%\GRML\mod_data\shadoweconomy\<SaveName>\shadoweconomy.bin[/i] with salted identity keys so recycled citizen slots never inherit a dead Kingpin's fortune.
+[/list]
+
+[h1]Requirements, Performance & Safety[/h1][list]
+[*] [b]Crime & Justice Required:[/b] Enable [b]Crime & Justice[/b] in your game settings (when disabled, Police Stations, Courthouses, Prisons, and Secret Police cannot be built).
+[*] [b]Pure GRML v2 Plugin:[/b] Zero duplicate DX11/ImGui/MinHook overhead; event-driven daily rollover with SEH-guarded reads and [i]grml_offsets.ini[/i] named offsets.
+[/list]
+
+[h1]Companion Mods[/h1][list]
+[*] [b]Family Remittances (Westpaket):[/b] Grants Tier 3-5 fences with Western ties a +25% USD laundering bonus.
+[*] [b]TradePriceLimits[/b], [b]CustomsSpeedControl[/b], [b]SmartBayAccess[/b], [b]SmartDOBatching[/b], [b]CODispatchControl[/b], [b]AdaptiveSimSpeed[/b].
+[/list]{CHANGELOG_SECTION}"
+    "language"        "english"
+    "tags"
+    {
+        "0"               "Script"
+    }
+    "changenote"      "{CHANGENOTE}"
+}

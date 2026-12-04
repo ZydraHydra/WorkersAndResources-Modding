@@ -1,0 +1,45 @@
+{
+  "gameVersionBadge": "WRSR 1.2.0.9",
+  "hotkeyBadge": "PRESS F9 IN-GAME",
+  "title": "SHADOW ECONOMY",
+  "subtitle": "Black markets, idle-vehicle chop-shops, police bribery & jailbreaks",
+  "pills": [
+    "GRML v2+",
+    "SIDECAR SAVE-SAFE",
+    "RESEARCH DIRECTIVES"
+  ],
+  "windowTitle": "GRML Mod Settings [F9]",
+  "tabs": [
+    {
+      "label": "Shadow Economy",
+      "active": true
+    },
+    {
+      "label": "Westpaket",
+      "active": false
+    },
+    {
+      "label": "Trade Limits",
+      "active": false
+    }
+  ],
+  "hookStatus": "Active — Daily rollover, Research Directives & Bribery armed",
+  "windowDesc": "Systemic underground economy: 5 criminal tiers, chop-shop ledger, corrupt officials & jailbreaks.",
+  "sliders": [
+    {
+      "label": "Initial Network %",
+      "valueText": "12.0%",
+      "fraction": 0.24
+    },
+    {
+      "label": "Min Vehicle Idle Days",
+      "valueText": "14 d",
+      "fraction": 0.23
+    },
+    {
+      "label": "Bribe Leverage %",
+      "valueText": "50%",
+      "fraction": 0.50
+    }
+  ]
+}
