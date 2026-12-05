@@ -13,4 +13,45 @@ controls:
     step: 1
     format: "%d"
     default: 1
-    tooltip: "0 = Vanilla (1 vehicle at a time), 1 = Same-Direction Batching (recommended), 2 = Unrestricted Bay Entry."
+    tooltip: "0 = Vanilla (single vehicle at a time), 1 = Same-Direction Batching (recommended), 2 = Unrestricted Bay Entry."
+  - type: header
+    label: Unstuck Watchdog
+  - type: bool
+    section: SmartBayAccess
+    key: enable_watchdog
+    label: Enable unstuck watchdog
+    default: true
+    tooltip: Periodically releases / reverses vehicles stuck on the apron.
+  - type: int
+    section: SmartBayAccess
+    key: stuck_enter_seconds
+    label: Stuck enter threshold (s)
+    min: 1
+    max: 120
+    step: 1
+    default: 8
+    tooltip: Release a vehicle stuck entering after this many seconds.
+  - type: int
+    section: SmartBayAccess
+    key: stuck_reverse_seconds
+    label: Force-reverse threshold (s)
+    min: 1
+    max: 300
+    step: 1
+    default: 20
+    tooltip: Force-reverse an empty stuck vehicle after this many seconds.
+  - type: bool
+    section: SmartBayAccess
+    key: enable_force_reverse
+    label: Force-reverse empty vehicles (experimental)
+    default: false
+    tooltip: Requires veh_cargo_off in offsets.ini; otherwise only the release stage runs.
+  - type: int
+    section: SmartBayAccess
+    key: watchdog_interval_ms
+    label: Watchdog interval (ms)
+    min: 100
+    max: 10000
+    step: 100
+    default: 1000
+    tooltip: Watchdog poll interval.

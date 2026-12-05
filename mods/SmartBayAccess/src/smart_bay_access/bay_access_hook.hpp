@@ -20,6 +20,7 @@ HookState   state() noexcept;
 const char* statusText() noexcept;
 const char* trackedBuildingsText() noexcept;
 const char* batchedEntriesText() noexcept;
+const char* stuckText() noexcept;
 
 uint32_t activeTrackedBuildings() noexcept;
 uint64_t batchedEntriesAllowed() noexcept;

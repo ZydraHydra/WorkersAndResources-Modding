@@ -16,6 +16,7 @@
 
 #include "grml_api.h"
 #include "wrsr/game_signatures.hpp"
+#include "wrsr/hook_profiler.hpp"
 #include "wrsr/loader_abi.hpp"
 #include "wrsr/logger.hpp"
 #include "wrsr/pe_utils.hpp"
@@ -269,6 +270,8 @@ GRML_EXPORT void GRML_CALL GrmlPluginInit(const GrmlHostApi* host)
     }
     g_grmlHost.store(host, std::memory_order_release);
     wrsr::game::setGrmlHost(host);
+    wrsr::telemetry::SetHost(host);
+    wrsr::telemetry::SetPluginId("zydrahydra.trade_price_limits");
     if (host->abi_version >= 2 && host->RegisterPostScanCallback) {
         host->RegisterPostScanCallback(&onGrmlPostScan, nullptr);
     } else {

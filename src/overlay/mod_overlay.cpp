@@ -114,23 +114,9 @@ void GRML_CALL onGrmlPostScan(void*)
     }
 }
 
-struct ProfileBucket {
-    std::atomic<const char*> hookName{nullptr};
-    std::atomic<uint64_t>    calls{0};
-    std::atomic<int64_t>     qpcTicks{0};
-};
-constexpr size_t kMaxProfileBuckets = 32;
-ProfileBucket    g_profileBuckets[kMaxProfileBuckets];
-double           g_qpcFreqMs = 0.0;
-
 void initQpcFreq() noexcept
 {
-    if (g_qpcFreqMs == 0.0) {
-        LARGE_INTEGER freq{};
-        if (QueryPerformanceFrequency(&freq) && freq.QuadPart > 0) {
-            g_qpcFreqMs = 1000.0 / static_cast<double>(freq.QuadPart);
-        }
-    }
+    wrsr::telemetry::InitQpc();
 }
 
 void drawWidgetToGrmlUi(const GrmlUiApi* ui, const StoredWidget& w)
@@ -1268,6 +1254,7 @@ GRML_EXPORT void GRML_CALL GrmlPluginInit(const GrmlHostApi* host)
     }
     g_grmlHost.store(host, std::memory_order_release);
     wrsr::game::setGrmlHost(host);
+    wrsr::telemetry::SetHost(host);
     if (host->abi_version >= 2 && host->RegisterPostScanCallback) {
         host->RegisterPostScanCallback(&onGrmlPostScan, nullptr);
     } else {
@@ -1310,42 +1297,12 @@ void WRSR_OVERLAY_CALL ModOverlay_WaitForHostReady(uint32_t fallback_sleep_ms)
 
 void WRSR_OVERLAY_CALL ModOverlay_RecordHookTicks(const char* hook_name, int64_t qpc_ticks)
 {
-    if (!hook_name || qpc_ticks < 0) return;
-    for (size_t i = 0; i < kMaxProfileBuckets; ++i) {
-        const char* cur = g_profileBuckets[i].hookName.load(std::memory_order_acquire);
-        if (cur == hook_name) {
-            g_profileBuckets[i].calls.fetch_add(1, std::memory_order_relaxed);
-            g_profileBuckets[i].qpcTicks.fetch_add(qpc_ticks, std::memory_order_relaxed);
-            return;
-        }
-        if (cur == nullptr) {
-            const char* expected = nullptr;
-            if (g_profileBuckets[i].hookName.compare_exchange_strong(expected, hook_name, std::memory_order_acq_rel) ||
-                expected == hook_name) {
-                g_profileBuckets[i].calls.fetch_add(1, std::memory_order_relaxed);
-                g_profileBuckets[i].qpcTicks.fetch_add(qpc_ticks, std::memory_order_relaxed);
-                return;
-            }
-        }
-    }
+    wrsr::telemetry::RecordTicks(hook_name, qpc_ticks);
 }
 
 void WRSR_OVERLAY_CALL ModOverlay_FlushHookTelemetry(void)
 {
-    const GrmlHostApi* host = g_grmlHost.load(std::memory_order_acquire);
-    if (!host || !host->ui || !host->ui->ReportHookTiming) return;
-    initQpcFreq();
-
-    for (size_t i = 0; i < kMaxProfileBuckets; ++i) {
-        const char* hook = g_profileBuckets[i].hookName.load(std::memory_order_acquire);
-        if (!hook) break;
-        const uint64_t calls = g_profileBuckets[i].calls.exchange(0, std::memory_order_relaxed);
-        const int64_t  ticks = g_profileBuckets[i].qpcTicks.exchange(0, std::memory_order_relaxed);
-        if (calls > 0) {
-            const double ms = static_cast<double>(ticks) * g_qpcFreqMs;
-            host->ui->ReportHookTiming(g_grmlPrimaryPluginId.c_str(), hook, calls, ms);
-        }
-    }
+    wrsr::telemetry::Flush(g_grmlHost.load(std::memory_order_acquire));
 }
 
 int32_t WRSR_OVERLAY_CALL ModOverlay_Initialize(void)
@@ -1387,6 +1344,7 @@ int32_t WRSR_OVERLAY_CALL RegisterModTab(const ModTabDesc* desc)
         const int32_t localIdx = hostRegisterTab(desc);
         if (localIdx < 0) return -1;
         g_grmlPrimaryPluginId = desc->tab_id;
+        wrsr::telemetry::SetPluginId(desc->tab_id);
         host->ui->RegisterTab(desc->tab_id, desc->title, &grmlRenderTabTrampoline,
                               reinterpret_cast<void*>(static_cast<uintptr_t>(localIdx)));
         return localIdx;

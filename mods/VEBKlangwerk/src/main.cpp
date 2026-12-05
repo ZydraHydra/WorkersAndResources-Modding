@@ -7,6 +7,8 @@
 
 #include <windows.h>
 
+#include "wrsr/hook_profiler.hpp"
+
 namespace {
 
 constexpr const char* kPluginId = "zydrahydra.veb_klangwerk";
@@ -18,6 +20,8 @@ extern "C" __declspec(dllexport) void __cdecl GrmlPluginInit(const GrmlHostApi* 
 {
     if (!host || host->abi_version < 2) return;
     g_host = host;
+    wrsr::telemetry::SetHost(host);
+    wrsr::telemetry::SetPluginId(kPluginId);
 
     if (host->LoadTranslations) {
         host->LoadTranslations(kPluginId, nullptr);

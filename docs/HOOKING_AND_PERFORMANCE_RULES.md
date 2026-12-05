@@ -18,6 +18,7 @@ Simulation, rendering, and OS file hooks (`CreateFileW`, `GetFileAttributesW`, `
    - Never rescan `.text` repeatedly for each plugin or feature. Register AOBs once and scan `.text` in a single pass at bootstrap via `GrmlHostApi::RegisterPatternScan`.
 4. **Instrument Hot Hooks:**
    - Wrap hook bodies with `WRSR_PROFILE_HOOK("ModName::HookName")` (or report via `GrmlUiApi::ReportHookTiming`) so frame cost and call counts are visible in the `F9` Mod Settings telemetry table.
+   - `WRSR_PROFILE_HOOK` is provided by the shared header-only profiler in [common/include/wrsr/hook_profiler.hpp](../common/include/wrsr/hook_profiler.hpp). Call `wrsr::telemetry::SetHost(host)` + `wrsr::telemetry::SetPluginId("...")` once from `GrmlPluginInit`; the profiler then auto-flushes to GRML's TSC telemetry (Per-Mod Summary + Per-Hook Breakdown with EMA/P99/peak) at most once per ~1 ms, so numbers stay per-frame even when the mod's tab is not selected. When no GRML host is attached (legacy RML / TesmioLoader) each scope is a single relaxed atomic load and does nothing.
 
 ---
 

@@ -28,6 +28,7 @@
 #include "embedded_offsets.hpp"
 #include "wrsr/game_signatures.hpp"
 #include "wrsr/logger.hpp"
+#include "wrsr/hook_profiler.hpp"
 #include "config.hpp"
 
 namespace tsc::hook {
@@ -160,6 +161,7 @@ int32_t readBuildingType(const uint8_t* building) noexcept
 // ── Detour 1: Snowplow Dispatch (RoadNode_HasSnow) ────────────────────────
 bool __fastcall hkRoadNodeHasSnow(void* req, void* node)
 {
+    WRSR_PROFILE_HOOK("TechServiceControl::RoadNodeHasSnow");
     if (!req || !node) {
         return g_origRoadNodeHasSnow(req, node);
     }
@@ -192,13 +194,8 @@ bool __fastcall hkRoadNodeHasSnow(void* req, void* node)
 }
 
 // ── Detour 2: Water Delivery (FindWaterTarget) ────────────────────────────
-uint8_t* __fastcall hkFindWaterTarget(void* gameObj, uint8_t* techOffice)
+uint8_t* __fastcall findWaterTargetSeh(void* gameObj, uint8_t* techOffice)
 {
-    auto& cfg = Config::get();
-    if (!cfg.isOverrideEnabled() || !techOffice || !g_getWaterFillRatio || !g_isWaterTruckEnRoute) {
-        return g_origFindWaterTarget(gameObj, techOffice);
-    }
-
     __try {
         const auto* begin = wrsr::game::readField<uint8_t* const*>(techOffice, g_off.techTargetsBeginOff);
         const auto* end   = wrsr::game::readField<uint8_t* const*>(techOffice, g_off.techTargetsEndOff);
@@ -206,6 +203,7 @@ uint8_t* __fastcall hkFindWaterTarget(void* gameObj, uint8_t* techOffice)
             return nullptr;
         }
 
+        auto& cfg             = Config::get();
         const float threshold = cfg.getWaterBelowPct() / 100.0f;
         uint8_t* bestBld      = nullptr;
         float    bestRatio    = -1.0f;
@@ -247,14 +245,19 @@ uint8_t* __fastcall hkFindWaterTarget(void* gameObj, uint8_t* techOffice)
     }
 }
 
-// ── Detour 3: Sewage Pickup (FindSewageTarget) ────────────────────────────
-uint8_t* __fastcall hkFindSewageTarget(void* gameObj, uint8_t* techOffice)
+uint8_t* __fastcall hkFindWaterTarget(void* gameObj, uint8_t* techOffice)
 {
+    WRSR_PROFILE_HOOK("TechServiceControl::FindWaterTarget");
     auto& cfg = Config::get();
-    if (!cfg.isOverrideEnabled() || !techOffice || !g_getSewageFillRatio || !g_isSewageTruckEnRoute) {
-        return g_origFindSewageTarget(gameObj, techOffice);
+    if (!cfg.isOverrideEnabled() || !techOffice || !g_getWaterFillRatio || !g_isWaterTruckEnRoute) {
+        return g_origFindWaterTarget(gameObj, techOffice);
     }
+    return findWaterTargetSeh(gameObj, techOffice);
+}
 
+// ── Detour 3: Sewage Pickup (FindSewageTarget) ────────────────────────────
+uint8_t* __fastcall findSewageTargetSeh(void* gameObj, uint8_t* techOffice)
+{
     __try {
         const auto* begin = wrsr::game::readField<uint8_t* const*>(techOffice, g_off.techTargetsBeginOff);
         const auto* end   = wrsr::game::readField<uint8_t* const*>(techOffice, g_off.techTargetsEndOff);
@@ -262,6 +265,7 @@ uint8_t* __fastcall hkFindSewageTarget(void* gameObj, uint8_t* techOffice)
             return nullptr;
         }
 
+        auto& cfg             = Config::get();
         const float threshold = cfg.getSewageMinPct() / 100.0f;
         uint8_t* bestBld      = nullptr;
         float    bestRatio    = -1.0f;
@@ -297,6 +301,16 @@ uint8_t* __fastcall hkFindSewageTarget(void* gameObj, uint8_t* techOffice)
     } __except (EXCEPTION_EXECUTE_HANDLER) {
         return g_origFindSewageTarget(gameObj, techOffice);
     }
+}
+
+uint8_t* __fastcall hkFindSewageTarget(void* gameObj, uint8_t* techOffice)
+{
+    WRSR_PROFILE_HOOK("TechServiceControl::FindSewageTarget");
+    auto& cfg = Config::get();
+    if (!cfg.isOverrideEnabled() || !techOffice || !g_getSewageFillRatio || !g_isSewageTruckEnRoute) {
+        return g_origFindSewageTarget(gameObj, techOffice);
+    }
+    return findSewageTargetSeh(gameObj, techOffice);
 }
 
 void updateStatusSummary() noexcept

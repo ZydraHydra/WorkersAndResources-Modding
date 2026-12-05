@@ -16,6 +16,7 @@
 #include "grml_api.h"
 #include "wrsr/game_signatures.hpp"
 #include "wrsr/logger.hpp"
+#include "wrsr/hook_profiler.hpp"
 #include "wrsr/offsets.hpp"
 #include "wrsr/pe_utils.hpp"
 
@@ -169,6 +170,7 @@ void loadModSpecificOffsets(const char* profileName) noexcept
 
 void __fastcall detourSimStep(void* gameObj)
 {
+    WRSR_PROFILE_HOOK("LPGMechanisierung::SimStep");
     if (g_origSimStep)
     {
         g_origSimStep(gameObj);
@@ -191,31 +193,25 @@ void __fastcall detourSimStep(void* gameObj)
 
     g_lastScanTickMs.store(nowMs, std::memory_order_relaxed);
 
-    LARGE_INTEGER t0{};
-    QueryPerformanceCounter(&t0);
-
     uint32_t totalFields = 0;
     uint32_t disabledNow = 0;
-    if (sehScanFields(g_bindings, totalFields, disabledNow))
     {
-        g_lastFieldCount.store(totalFields, std::memory_order_relaxed);
-        g_lastDisabledCount.store(disabledNow, std::memory_order_relaxed);
-        if (disabledNow > 0)
+        LARGE_INTEGER t0{};
+        QueryPerformanceCounter(&t0);
+        if (sehScanFields(g_bindings, totalFields, disabledNow))
         {
-            g_totalDisabledCount.fetch_add(disabledNow, std::memory_order_relaxed);
+            g_lastFieldCount.store(totalFields, std::memory_order_relaxed);
+            g_lastDisabledCount.store(disabledNow, std::memory_order_relaxed);
+            if (disabledNow > 0)
+            {
+                g_totalDisabledCount.fetch_add(disabledNow, std::memory_order_relaxed);
+            }
+            g_totalScans.fetch_add(1, std::memory_order_relaxed);
         }
-        g_totalScans.fetch_add(1, std::memory_order_relaxed);
-    }
-
-    LARGE_INTEGER t1{};
-    QueryPerformanceCounter(&t1);
-    const int64_t deltaTicks = t1.QuadPart - t0.QuadPart;
-    g_lastScanQpcTicks.store(static_cast<uint64_t>(deltaTicks > 0 ? deltaTicks : 0), std::memory_order_relaxed);
-
-    if (g_host && g_host->ui && g_host->ui->ReportHookTiming && g_qpcInvFreqMs > 0.0)
-    {
-        const double elapsedMs = static_cast<double>(deltaTicks) * g_qpcInvFreqMs;
-        g_host->ui->ReportHookTiming("zydrahydra.lpg_mechanisierung", "SimStepScan", 1, elapsedMs);
+        LARGE_INTEGER t1{};
+        QueryPerformanceCounter(&t1);
+        const int64_t deltaTicks = t1.QuadPart - t0.QuadPart;
+        g_lastScanQpcTicks.store(static_cast<uint64_t>(deltaTicks > 0 ? deltaTicks : 0), std::memory_order_relaxed);
     }
 }
 

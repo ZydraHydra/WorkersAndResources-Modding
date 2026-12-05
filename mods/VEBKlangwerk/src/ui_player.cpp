@@ -6,6 +6,7 @@
 
 #include "grml_api.h"
 #include "wrsr/string_util.hpp"
+#include "wrsr/hook_profiler.hpp"
 
 #include <windows.h>
 #include <shellapi.h>
@@ -100,6 +101,7 @@ void registerPlayerUi(const GrmlHostApi* host)
 void GRML_CALL renderPlayerTab(const GrmlUiApi* ui, void* /*userData*/)
 {
     if (!ui) return;
+    WRSR_PROFILE_HOOK("VEBKlangwerk::RenderPlayerTab");
 
     auto& cfgMgr   = ConfigManager::instance();
     auto& cfg      = cfgMgr.data();

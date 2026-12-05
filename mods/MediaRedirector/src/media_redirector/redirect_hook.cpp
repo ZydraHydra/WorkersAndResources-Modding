@@ -15,6 +15,7 @@
 #include <string_view>
 
 #include "wrsr/logger.hpp"
+#include "wrsr/hook_profiler.hpp"
 
 namespace mr::hook {
 
@@ -162,6 +163,7 @@ HANDLE WINAPI DetourCreateFileW(
     DWORD                 dwFlagsAndAttributes,
     HANDLE                hTemplateFile)
 {
+    WRSR_PROFILE_HOOK("MediaRedirector::CreateFileW");
     constexpr DWORD kWriteMask = GENERIC_WRITE | FILE_WRITE_DATA | FILE_APPEND_DATA | DELETE;
     if ((dwDesiredAccess & kWriteMask) == 0 && dwCreationDisposition == OPEN_EXISTING) {
         wchar_t normBuf[kNormBufCap];
@@ -187,6 +189,7 @@ HANDLE WINAPI DetourCreateFileA(
     DWORD                 dwFlagsAndAttributes,
     HANDLE                hTemplateFile)
 {
+    WRSR_PROFILE_HOOK("MediaRedirector::CreateFileA");
     constexpr DWORD kWriteMask = GENERIC_WRITE | FILE_WRITE_DATA | FILE_APPEND_DATA | DELETE;
     if ((dwDesiredAccess & kWriteMask) == 0 && dwCreationDisposition == OPEN_EXISTING) {
         wchar_t wideIn[kNormBufCap];
@@ -211,6 +214,7 @@ HANDLE WINAPI DetourCreateFile2(
     DWORD                             dwCreationDisposition,
     LPCREATEFILE2_EXTENDED_PARAMETERS pCreateExParams)
 {
+    WRSR_PROFILE_HOOK("MediaRedirector::CreateFile2");
     constexpr DWORD kWriteMask = GENERIC_WRITE | FILE_WRITE_DATA | FILE_APPEND_DATA | DELETE;
     if ((dwDesiredAccess & kWriteMask) == 0 && dwCreationDisposition == OPEN_EXISTING) {
         wchar_t normBuf[kNormBufCap];
@@ -227,6 +231,7 @@ HANDLE WINAPI DetourCreateFile2(
 
 DWORD WINAPI DetourGetFileAttributesW(LPCWSTR lpFileName)
 {
+    WRSR_PROFILE_HOOK("MediaRedirector::GetFileAttributesW");
     wchar_t normBuf[kNormBufCap];
     if (const wchar_t* target = tryResolveOverrideW(lpFileName, normBuf)) {
         ScopedBypass bypass;
@@ -237,6 +242,7 @@ DWORD WINAPI DetourGetFileAttributesW(LPCWSTR lpFileName)
 
 DWORD WINAPI DetourGetFileAttributesA(LPCSTR lpFileName)
 {
+    WRSR_PROFILE_HOOK("MediaRedirector::GetFileAttributesA");
     wchar_t wideIn[kNormBufCap];
     wchar_t normBuf[kNormBufCap];
     if (const wchar_t* target = tryResolveOverrideA(lpFileName, wideIn, normBuf)) {
@@ -251,6 +257,7 @@ BOOL WINAPI DetourGetFileAttributesExW(
     GET_FILEEX_INFO_LEVELS fInfoLevelId,
     LPVOID                 lpFileInformation)
 {
+    WRSR_PROFILE_HOOK("MediaRedirector::GetFileAttributesExW");
     wchar_t normBuf[kNormBufCap];
     if (const wchar_t* target = tryResolveOverrideW(lpFileName, normBuf)) {
         ScopedBypass bypass;

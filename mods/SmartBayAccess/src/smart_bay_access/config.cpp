@@ -106,6 +106,12 @@ bool Config::load(const std::wstring& dllDir)
         ini["SmartBayAccess"]["mode"], static_cast<int32_t>(kDefaultMode));
     setMode(clampMode(rawMode));
 
+    setEnableWatchdog(parseInt(ini["SmartBayAccess"]["enable_watchdog"], 1) != 0);
+    setStuckEnterSeconds(parseInt(ini["SmartBayAccess"]["stuck_enter_seconds"], 8));
+    setStuckReverseSeconds(parseInt(ini["SmartBayAccess"]["stuck_reverse_seconds"], 20));
+    setEnableForceReverse(parseInt(ini["SmartBayAccess"]["enable_force_reverse"], 0) != 0);
+    setWatchdogIntervalMs(parseInt(ini["SmartBayAccess"]["watchdog_interval_ms"], 1000));
+
     wrsr::log::info("sba: loaded SmartBayAccess.ini (mode=%d: %s)",
                     static_cast<int>(getMode()), modeName(getMode()));
     return true;
@@ -125,6 +131,11 @@ bool Config::save()
     file.read(ini);
 
     ini["SmartBayAccess"]["mode"] = std::to_string(static_cast<int>(getMode()));
+    ini["SmartBayAccess"]["enable_watchdog"] = getEnableWatchdog() ? "1" : "0";
+    ini["SmartBayAccess"]["stuck_enter_seconds"] = std::to_string(getStuckEnterSeconds());
+    ini["SmartBayAccess"]["stuck_reverse_seconds"] = std::to_string(getStuckReverseSeconds());
+    ini["SmartBayAccess"]["enable_force_reverse"] = getEnableForceReverse() ? "1" : "0";
+    ini["SmartBayAccess"]["watchdog_interval_ms"] = std::to_string(getWatchdogIntervalMs());
 
     if (!file.write(ini, true)) {
         wrsr::log::error("sba: failed to write SmartBayAccess.ini");

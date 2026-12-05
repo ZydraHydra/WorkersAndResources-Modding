@@ -12,6 +12,7 @@
 
 #include "embedded_offsets.hpp"
 #include "wrsr/logger.hpp"
+#include "wrsr/hook_profiler.hpp"
 #include "../core/rules.hpp"
 
 namespace tpl::game {
@@ -125,6 +126,7 @@ bool tryProbeTask(uint8_t* task, TaskTradeProbe& out) noexcept
 
 void __fastcall detourEvaluateDistTask(void* gameObj, uint8_t* task)
 {
+    WRSR_PROFILE_HOOK("TradePriceLimits::EvaluateDistTask");
     auto& engine = tpl::RuleEngine::get();
     if (engine.isEnforcementEnabled() && engine.hasAnyActiveLimit()) {
         TaskTradeProbe probe{};

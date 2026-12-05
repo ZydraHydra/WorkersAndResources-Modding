@@ -2,6 +2,7 @@
 #include "embedded_offsets.hpp"
 #include "wrsr/offsets.hpp"
 #include "wrsr/pe_utils.hpp"
+#include "wrsr/hook_profiler.hpp"
 
 #include <algorithm>
 #include <cstring>
@@ -2336,6 +2337,7 @@ void ShadowRuntime::InstallResearchHooks()
 
 FILE* __cdecl ShadowRuntime::HookedFopen(const char* filename, const char* mode)
 {
+    WRSR_PROFILE_HOOK("ShadowEconomy::Fopen");
     auto& rt = ShadowRuntime::Instance();
     if (!rt.m_origFopen)
     {
@@ -2454,6 +2456,7 @@ HANDLE WINAPI ShadowRuntime::HookedCreateFileW(
     DWORD dwFlagsAndAttributes,
     HANDLE hTemplateFile)
 {
+    WRSR_PROFILE_HOOK("ShadowEconomy::CreateFileW");
     auto& rt = ShadowRuntime::Instance();
     if (!rt.m_origCreateFileW)
     {
@@ -2552,6 +2555,7 @@ HANDLE WINAPI ShadowRuntime::HookedCreateFileW(
 
 const wchar_t* __fastcall ShadowRuntime::HookedGetString(void* selfPtr, int32_t stringId)
 {
+    WRSR_PROFILE_HOOK("ShadowEconomy::GetString");
     switch (stringId)
     {
     case 9300100:

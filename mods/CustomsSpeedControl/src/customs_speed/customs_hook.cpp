@@ -19,6 +19,7 @@
 #include "embedded_offsets.hpp"
 #include "wrsr/game_signatures.hpp"
 #include "wrsr/logger.hpp"
+#include "wrsr/hook_profiler.hpp"
 #include "wrsr/pe_utils.hpp"
 
 #include "config.hpp"
@@ -387,6 +388,7 @@ float __fastcall detourPowerTime(void*   timer,
                                  uint8_t b1,
                                  uint8_t b2)
 {
+    WRSR_PROFILE_HOOK("CustomsSpeedControl::PowerTime");
     float dt = g_origPowerTime(timer, baseScale, b1, b2);
 
     if (!t_active.active || !t_active.vehicle) {
@@ -421,6 +423,7 @@ bool __fastcall detourCargoTransferTick(void*   vehicle,
                                         uint8_t isLoadOnly,
                                         uint8_t isUnloadOnly)
 {
+    WRSR_PROFILE_HOOK("CustomsSpeedControl::CargoTransferTick");
     ActiveTransferState nextState{};
     bool                isRail = false;
     if (isVehicleInCustomsHouseSeh(static_cast<const uint8_t*>(vehicle), isRail)) {

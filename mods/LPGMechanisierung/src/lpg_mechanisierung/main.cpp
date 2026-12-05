@@ -15,6 +15,7 @@
 #include "grml_api.h"
 #include "mod_overlay.h"
 #include "wrsr/game_signatures.hpp"
+#include "wrsr/hook_profiler.hpp"
 #include "wrsr/loader_abi.hpp"
 #include "wrsr/logger.hpp"
 
@@ -324,6 +325,8 @@ GRML_EXPORT void GRML_CALL GrmlPluginInit(const GrmlHostApi* host)
 
     g_grmlHost.store(host, std::memory_order_release);
     wrsr::game::setGrmlHost(host);
+    wrsr::telemetry::SetHost(host);
+    wrsr::telemetry::SetPluginId(kPluginId);
 
     const std::filesystem::path dllDir     = getSelfModuleDir();
     const std::filesystem::path defaultIni = dllDir / L"LPGMechanisierung.ini";

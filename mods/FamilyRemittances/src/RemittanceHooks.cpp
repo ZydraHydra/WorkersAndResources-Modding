@@ -20,6 +20,7 @@
 
 #include "grml_api.h"
 #include "wrsr/logger.hpp"
+#include "wrsr/hook_profiler.hpp"
 #include "wrsr/pe_utils.hpp"
 
 namespace westpaket::hooks {
@@ -56,11 +57,7 @@ bool sehReadByte(const volatile uint8_t* ptr, uint8_t& out) noexcept
 
 void __fastcall detourSimStep(void* gameObj)
 {
-    LARGE_INTEGER t0{};
-    const bool profile = (g_host && g_host->ui && g_host->ui->ReportHookTiming && g_qpcInvFreqMs > 0.0);
-    if (profile) {
-        QueryPerformanceCounter(&t0);
-    }
+    WRSR_PROFILE_HOOK("FamilyRemittances::SimStep");
 
     if (g_origSimStep) {
         g_origSimStep(gameObj);
@@ -69,13 +66,6 @@ void __fastcall detourSimStep(void* gameObj)
     uint8_t inGame = 0;
     if (g_inGameFlag && sehReadByte(g_inGameFlag, inGame) && inGame != 0) {
         RemittanceEngine::get().onSimStep(g_bindings);
-    }
-
-    if (profile) {
-        LARGE_INTEGER t1{};
-        QueryPerformanceCounter(&t1);
-        const double elapsedMs = static_cast<double>(t1.QuadPart - t0.QuadPart) * g_qpcInvFreqMs;
-        g_host->ui->ReportHookTiming("familyremittances", "SimStep", 1, elapsedMs);
     }
 }
 
@@ -112,6 +102,7 @@ HANDLE WINAPI detourCreateFileW(LPCWSTR lpFileName,
                                 DWORD   dwFlagsAndAttributes,
                                 HANDLE  hTemplateFile)
 {
+    WRSR_PROFILE_HOOK("FamilyRemittances::CreateFileW");
     if (lpFileName && lpFileName[0] != L'\0') {
         const std::wstring_view sv(lpFileName);
         if (sv.find(L"\\save\\") != std::wstring_view::npos ||

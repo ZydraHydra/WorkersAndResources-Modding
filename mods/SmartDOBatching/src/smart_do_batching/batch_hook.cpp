@@ -33,6 +33,7 @@
 #include "embedded_offsets.hpp"
 #include "wrsr/game_signatures.hpp"
 #include "wrsr/logger.hpp"
+#include "wrsr/hook_profiler.hpp"
 #include "config.hpp"
 
 namespace sdb::hook {
@@ -196,6 +197,7 @@ bool tryProbeBatch(uint8_t* task, uint8_t* veh, BatchProbe& out) noexcept
 bool __fastcall detourCanVehicleTakeDistTask(
     void* gameObj, uint8_t* task, uint8_t* vehicle, uint8_t* distOffice)
 {
+    WRSR_PROFILE_HOOK("SmartDOBatching::CanVehicleTakeDistTask");
     // 1. Let vanilla's storage-threshold and compatibility checks run first
     if (!g_origCanVehicleTakeDistTask(gameObj, task, vehicle, distOffice)) {
         return false;

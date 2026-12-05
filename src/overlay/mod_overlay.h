@@ -114,34 +114,7 @@ void               WRSR_OVERLAY_CALL ModOverlay_FlushHookTelemetry(void);
 }
 
 #ifndef WRSR_PROFILE_HOOK
-#include <windows.h>
-namespace wrsr::detail {
-struct GrmlHookProfileScope {
-    const char*   name;
-    LARGE_INTEGER start{};
-    explicit GrmlHookProfileScope(const char* hookName) noexcept : name(hookName)
-    {
-        if (ModOverlay_IsHostedByGrml()) {
-            QueryPerformanceCounter(&start);
-        } else {
-            start.QuadPart = 0;
-        }
-    }
-    ~GrmlHookProfileScope() noexcept
-    {
-        if (start.QuadPart != 0) {
-            LARGE_INTEGER end{};
-            QueryPerformanceCounter(&end);
-            ModOverlay_RecordHookTicks(name, end.QuadPart - start.QuadPart);
-        }
-    }
-    GrmlHookProfileScope(const GrmlHookProfileScope&)            = delete;
-    GrmlHookProfileScope& operator=(const GrmlHookProfileScope&) = delete;
-};
-} // namespace wrsr::detail
-#define WRSR_PROFILE_CONCAT_INNER(a, b) a##b
-#define WRSR_PROFILE_CONCAT(a, b) WRSR_PROFILE_CONCAT_INNER(a, b)
-#define WRSR_PROFILE_HOOK(name) ::wrsr::detail::GrmlHookProfileScope WRSR_PROFILE_CONCAT(_wrsrProf_, __LINE__)(name)
+#include "wrsr/hook_profiler.hpp"
 #endif
 #else
 #ifndef WRSR_PROFILE_HOOK

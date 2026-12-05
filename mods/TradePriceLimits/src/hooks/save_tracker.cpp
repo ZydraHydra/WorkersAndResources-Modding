@@ -18,6 +18,7 @@
 #include <string_view>
 
 #include "wrsr/logger.hpp"
+#include "wrsr/hook_profiler.hpp"
 #include "../core/rules.hpp"
 #include "dx11_overlay.hpp"
 #include "game_hooks.hpp"
@@ -114,6 +115,7 @@ HANDLE WINAPI detourCreateFileW(LPCWSTR               lpFileName,
                                 DWORD                 dwFlagsAndAttributes,
                                 HANDLE                hTemplateFile)
 {
+    WRSR_PROFILE_HOOK("TradePriceLimits::CreateFileW");
     HANDLE h = g_origCreateFileW(lpFileName, dwDesiredAccess, dwShareMode,
                                  lpSecurityAttributes, dwCreationDisposition,
                                  dwFlagsAndAttributes, hTemplateFile);

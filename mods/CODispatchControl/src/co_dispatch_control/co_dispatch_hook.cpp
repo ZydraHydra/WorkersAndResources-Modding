@@ -26,6 +26,7 @@
 #include "embedded_offsets.hpp"
 #include "wrsr/game_signatures.hpp"
 #include "wrsr/logger.hpp"
+#include "wrsr/hook_profiler.hpp"
 #include "config.hpp"
 
 namespace cdc::hook {
@@ -274,6 +275,7 @@ bool tryProbeCoTask(void* gameObj, uint8_t* task, CoTaskProbe& out) noexcept
 // ── The detour ────────────────────────────────────────────────────────────
 bool __fastcall detourDispatchCOTask(void* gameObj, uint8_t* task, uint8_t* coBuilding)
 {
+    WRSR_PROFILE_HOOK("CODispatchControl::DispatchCOTask");
     CoTaskProbe probe{};
     if (!tryProbeCoTask(gameObj, task, probe) || probe.isMechanism) {
         return g_origDispatchCOTask(gameObj, task, coBuilding);

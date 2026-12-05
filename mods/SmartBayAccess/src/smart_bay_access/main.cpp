@@ -79,6 +79,32 @@ void WRSR_OVERLAY_CALL onSaveConfig(void* /*userData*/)
     }
 }
 
+// ── Watchdog config callbacks ─────────────────────────────────────────────
+uint8_t g_cfgWatchdog     = 1;
+uint8_t g_cfgForceReverse = 0;
+float   g_cfgStuckEnter   = 8.0f;
+float   g_cfgStuckReverse = 20.0f;
+
+void WRSR_OVERLAY_CALL onWatchdogToggle(void* /*userData*/)
+{
+    sba::Config::get().setEnableWatchdog(g_cfgWatchdog != 0);
+}
+
+void WRSR_OVERLAY_CALL onForceReverseToggle(void* /*userData*/)
+{
+    sba::Config::get().setEnableForceReverse(g_cfgForceReverse != 0);
+}
+
+void WRSR_OVERLAY_CALL onStuckEnterChange(void* /*userData*/)
+{
+    sba::Config::get().setStuckEnterSeconds(static_cast<int32_t>(g_cfgStuckEnter));
+}
+
+void WRSR_OVERLAY_CALL onStuckReverseChange(void* /*userData*/)
+{
+    sba::Config::get().setStuckReverseSeconds(static_cast<int32_t>(g_cfgStuckReverse));
+}
+
 // ── Tab registration ──────────────────────────────────────────────────────
 void registerOverlayTab()
 {
@@ -161,6 +187,57 @@ void registerOverlayTab()
     batchedLbl.separator_before = 0;
     batchedLbl.rgba_color       = 0;
     AddLabel(tabId, &batchedLbl);
+
+    ModLabelDesc stuckLbl{};
+    stuckLbl.struct_size      = sizeof(ModLabelDesc);
+    stuckLbl.text             = sba::hook::stuckText();
+    stuckLbl.separator_before = 0;
+    stuckLbl.rgba_color       = 0;
+    AddLabel(tabId, &stuckLbl);
+
+    // ── Unstuck watchdog controls ─────────────────────────────────────────
+    g_cfgWatchdog     = sba::Config::get().getEnableWatchdog() ? 1 : 0;
+    g_cfgForceReverse = sba::Config::get().getEnableForceReverse() ? 1 : 0;
+    g_cfgStuckEnter   = static_cast<float>(sba::Config::get().getStuckEnterSeconds());
+    g_cfgStuckReverse = static_cast<float>(sba::Config::get().getStuckReverseSeconds());
+
+    ModCheckboxDesc watchdogChk{};
+    watchdogChk.struct_size = sizeof(ModCheckboxDesc);
+    watchdogChk.label       = "Enable unstuck watchdog";
+    watchdogChk.value       = &g_cfgWatchdog;
+    watchdogChk.tooltip     = "Periodically releases / reverses vehicles stuck on the apron.";
+    watchdogChk.on_change   = onWatchdogToggle;
+    AddCheckbox(tabId, &watchdogChk);
+
+    ModCheckboxDesc forceChk{};
+    forceChk.struct_size = sizeof(ModCheckboxDesc);
+    forceChk.label       = "Force-reverse empty vehicles (experimental)";
+    forceChk.value       = &g_cfgForceReverse;
+    forceChk.tooltip     = "After the reverse threshold, force empty stuck vehicles to back out. Requires veh_cargo_off.";
+    forceChk.on_change   = onForceReverseToggle;
+    AddCheckbox(tabId, &forceChk);
+
+    ModFloatSliderDesc enterSld{};
+    enterSld.struct_size = sizeof(ModFloatSliderDesc);
+    enterSld.label       = "Stuck enter threshold (s)";
+    enterSld.value       = &g_cfgStuckEnter;
+    enterSld.min_value   = 1.0f;
+    enterSld.max_value   = 120.0f;
+    enterSld.format      = "%.0f";
+    enterSld.tooltip     = "Release a vehicle stuck entering after this many seconds.";
+    enterSld.on_change   = onStuckEnterChange;
+    AddFloatSlider(tabId, &enterSld);
+
+    ModFloatSliderDesc reverseSld{};
+    reverseSld.struct_size = sizeof(ModFloatSliderDesc);
+    reverseSld.label       = "Force-reverse threshold (s)";
+    reverseSld.value       = &g_cfgStuckReverse;
+    reverseSld.min_value   = 1.0f;
+    reverseSld.max_value   = 300.0f;
+    reverseSld.format      = "%.0f";
+    reverseSld.tooltip     = "Force-reverse an empty stuck vehicle after this many seconds.";
+    reverseSld.on_change   = onStuckReverseChange;
+    AddFloatSlider(tabId, &reverseSld);
 
     // ── Action buttons ────────────────────────────────────────────────────
     ModButtonDesc resetBtn{};

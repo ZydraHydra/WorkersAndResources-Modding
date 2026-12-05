@@ -7,6 +7,8 @@
 #include <atomic>
 #include <cwchar>
 
+#include "wrsr/hook_profiler.hpp"
+
 namespace veb_klangwerk {
 
 namespace {
@@ -32,6 +34,7 @@ std::atomic<bool>  g_paused{false};
 
 void __cdecl detourLoadMusic(const char* path)
 {
+    WRSR_PROFILE_HOOK("VEBKlangwerk::LoadMusic");
     auto overridePath = PlaylistManager::instance().onLoadMusicRequested(path, g_host);
     if (overridePath.has_value()) {
         if (g_host && g_host->Log) {
@@ -48,24 +51,28 @@ void __cdecl detourLoadMusic(const char* path)
 
 void __cdecl detourPlay(bool loop, int fadeMs)
 {
+    WRSR_PROFILE_HOOK("VEBKlangwerk::Play");
     g_paused.store(false, std::memory_order_relaxed);
     g_origPlay(loop, fadeMs);
 }
 
 void __cdecl detourStop()
 {
+    WRSR_PROFILE_HOOK("VEBKlangwerk::Stop");
     g_paused.store(false, std::memory_order_relaxed);
     g_origStop();
 }
 
 void __cdecl detourPause()
 {
+    WRSR_PROFILE_HOOK("VEBKlangwerk::Pause");
     g_paused.store(true, std::memory_order_relaxed);
     g_origPause();
 }
 
 void __cdecl detourResume()
 {
+    WRSR_PROFILE_HOOK("VEBKlangwerk::Resume");
     g_paused.store(false, std::memory_order_relaxed);
     g_origResume();
 }
@@ -78,6 +85,7 @@ HANDLE WINAPI detourCreateFileW(LPCWSTR lpFileName,
                                 DWORD dwFlagsAndAttributes,
                                 HANDLE hTemplateFile)
 {
+    WRSR_PROFILE_HOOK("VEBKlangwerk::CreateFileW");
     if (lpFileName && std::wcsstr(lpFileName, L"__veb_klangwerk_")) {
         wchar_t resolved[512]{};
         if (PlaylistManager::instance().resolveVirtualPathW(lpFileName, resolved, 512)) {

@@ -27,6 +27,7 @@
 
 #include "wrsr/logger.hpp"
 #include "wrsr/pe_utils.hpp"
+#include "wrsr/hook_profiler.hpp"
 #include "../core/rules.hpp"
 #include "game_hooks.hpp"
 
@@ -131,6 +132,7 @@ bool isKeyboardLockedForGame() noexcept
 
 HRESULT STDMETHODCALLTYPE detourDiGetDeviceState(IDirectInputDevice8W* self, DWORD cbData, LPVOID lpvData)
 {
+    WRSR_PROFILE_HOOK("TradePriceLimits::DiGetDeviceState");
     const HRESULT hr = g_origDiGetDeviceState(self, cbData, lpvData);
     if (FAILED(hr) || !lpvData) {
         return hr;
@@ -219,6 +221,7 @@ bool __fastcall detourMouseMiddleDown(void* self)
 }
 C3dVec3* __fastcall detourMouseRelative(void* self, C3dVec3* out)
 {
+    WRSR_PROFILE_HOOK("TradePriceLimits::MouseRelative");
     C3dVec3* res = g_origGetMouseRelative(self, out);
     if (res && isMouseLockedForGame()) {
         res->x = 0.f;
@@ -919,6 +922,7 @@ void renderUI()
 
 HRESULT WINAPI hookedPresent(IDXGISwapChain* sc, UINT syncInterval, UINT flags)
 {
+    WRSR_PROFILE_HOOK("TradePriceLimits::Present");
     if (!g_initialized.exchange(true)) {
         sc->GetDevice(__uuidof(ID3D11Device), reinterpret_cast<void**>(&g_device));
         g_device->GetImmediateContext(&g_ctx);
